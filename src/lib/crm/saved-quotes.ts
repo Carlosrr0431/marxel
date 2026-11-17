@@ -35,7 +35,7 @@ function cheapest(plans: { monthly?: number }[] | undefined) {
 function planLine(label: string, plans: { title?: string; monthly?: number }[] | undefined) {
   const bits = (plans || [])
     .filter((plan) => Number(plan.monthly) > 0)
-    .slice(0, 3)
+    .slice(0, 12)
     .map((plan) => `${plan.title} $${Math.round(Number(plan.monthly)).toLocaleString("es-AR")}`);
   return bits.length ? `${label}: ${bits.join(" · ")}` : "";
 }

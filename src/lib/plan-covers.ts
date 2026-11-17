@@ -53,22 +53,68 @@ export function parseSmgCovers(text: string): CoverMap | null {
   return covers;
 }
 
-export function scCovers(key: string): CoverMap {
+const SC_ORDER = ["CPLUS", "C", "CM", "C1", "C4", "B", "B1", "B3", "A", "BASIC", "D"];
+
+const SC_TITLES: Record<string, string> = {
+  A: "A · Responsabilidad civil",
+  B: "B · Robo total",
+  B1: "B1 · Robo total",
+  B3: "B3 · Robo e incendio total",
+  BASIC: "Básica · Responsabilidad civil",
+  C: "C · Daño total, incendio y robo",
+  C1: "C1 · Incendio y robo",
+  C4: "C4 · Incendio y robo",
+  CM: "CM · Terceros completo",
+  CPLUS: "C+ · Daño total, incendio y robo",
+  D: "D · Todo riesgo",
+};
+
+export function scProductKey(code: string) {
+  const raw = String(code || "")
+    .toUpperCase()
+    .replace(/^CA7_/, "")
+    .replace(/[^A-Z0-9+]/g, "");
+  if (raw === "CPLUS" || raw === "C+") return "CPLUS";
+  if (raw === "CM" || raw === "C1" || raw === "C4" || raw === "B1" || raw === "B3" || raw === "BASIC") return raw;
+  if (raw === "A" || raw === "B" || raw === "C" || raw === "D") return raw;
+  return raw;
+}
+
+export function scPlanTitle(code: string) {
+  const key = scProductKey(code);
+  return SC_TITLES[key] || key || "San Cristóbal";
+}
+
+export function scPlanRank(code: string) {
+  const rank = SC_ORDER.indexOf(scProductKey(code));
+  return rank === -1 ? SC_ORDER.length : rank;
+}
+
+export function scCovers(code: string): CoverMap {
+  const key = scProductKey(code);
   const base = emptyCovers();
-  if (key === "A") return { ...base, rc: "si" };
-  const completo: CoverMap = {
-    ...base,
-    rc: "si",
-    remolque: "si",
-    roboTotal: "si",
-    roboParcial: "Según póliza",
+  const rc: CoverMap = { ...base, rc: "si" };
+  const roboTotal: CoverMap = { ...rc, roboTotal: "si" };
+  const incendioRobo: CoverMap = {
+    ...roboTotal,
+    roboParcial: "si",
     incendioTotal: "si",
-    incendioParcial: "Según póliza",
-    danoTotal: "si",
+    incendioParcial: "si",
+    remolque: "si",
+  };
+  const conDanio: CoverMap = { ...incendioRobo, danoTotal: "si" };
+  const completo: CoverMap = {
+    ...conDanio,
     granizo: "si",
     cristales: "si",
     cerraduras: "si",
   };
+  if (key === "A" || key === "BASIC") return rc;
+  if (key === "B" || key === "B1") return roboTotal;
+  if (key === "B3") return { ...roboTotal, incendioTotal: "si" };
+  if (key === "C1" || key === "C4") return incendioRobo;
+  if (key === "C" || key === "CPLUS") return conDanio;
+  if (key === "CM") return completo;
   if (key === "D") return { ...completo, danoParcial: "Con franquicia" };
-  return completo;
+  return rc;
 }

@@ -6,6 +6,7 @@ import { VISITOR_COOKIE, noteTrail, postCookieVisit, readCookie, touchTrail, wri
 import { QuoteCompare, type ComparePlan } from "@/components/QuoteCompare";
 import { markCotizacion } from "@/lib/crm/saved-quote-actions";
 import { site } from "@/lib/content";
+import { scPlanRank, scProductKey } from "@/lib/plan-covers";
 
 type Option = { id: string; label: string };
 type Version = {
@@ -1451,19 +1452,13 @@ function QuoteProgress({
   );
 }
 
-const COVER_ORDER = ["A", "CM", "D"] as const;
-const COVER_LABEL: Record<(typeof COVER_ORDER)[number], string> = {
-  A: "Terceros básico",
-  CM: "Terceros completo",
-  D: "Todo riesgo",
-};
-
-function coverKey(id: string) {
-  const code = id.toUpperCase().replace(/^CA7_/, "");
-  if (code.startsWith("CM")) return "CM";
-  if (code.startsWith("D")) return "D";
-  if (code.startsWith("A")) return "A";
-  return "";
+function plansByCover(plans: Offer[]) {
+  const map = new Map<string, Offer>();
+  for (const plan of plans) {
+    const key = scProductKey(plan.id);
+    if (key && !map.has(key)) map.set(key, plan);
+  }
+  return map;
 }
 
 function ScChannels({
@@ -1477,9 +1472,9 @@ function ScChannels({
   channel: "api" | "sitio";
   onChannel: (value: "api" | "sitio") => void;
 }) {
-  const apiBy = new Map(api.plans.map((plan) => [coverKey(plan.id), plan]));
-  const sitioBy = new Map(sitio.plans.map((plan) => [coverKey(plan.id), plan]));
-  const keys = COVER_ORDER.filter((key) => apiBy.has(key) || sitioBy.has(key));
+  const apiBy = plansByCover(api.plans);
+  const sitioBy = plansByCover(sitio.plans);
+  const keys = [...new Set([...apiBy.keys(), ...sitioBy.keys()])].sort((left, right) => scPlanRank(left) - scPlanRank(right));
 
   return (
     <section className="sc-gap" aria-label="Precios de San Cristóbal por API y Sitio Seguro">
@@ -1505,7 +1500,7 @@ function ScChannels({
             const diff = left && right ? left - right : 0;
             return (
               <article key={key} className="sc-gap__row">
-                <strong>{COVER_LABEL[key]}</strong>
+                <strong>{apiBy.get(key)?.title || sitioBy.get(key)?.title || key}</strong>
                 <p className={diff < 0 ? "is-low" : undefined}>
                   <span>API</span>
                   {left ? money(left) : "Sin precio"}
@@ -1545,7 +1540,7 @@ function comparePlans(quote: QuotePayload, channel: "api" | "sitio"): ComparePla
     { key: "smg", name: "Swiss Medical", logo: "/companias/smg.svg", data: quote.smg },
   ];
   return columns.flatMap((column) =>
-    column.data.plans.slice(0, 3).map((plan) => ({
+    column.data.plans.slice(0, quote.sitio && column.key !== "smg" ? column.data.plans.length : 3).map((plan) => ({
       key: `${column.key}:${plan.id}`,
       company: column.name,
       logo: column.logo,

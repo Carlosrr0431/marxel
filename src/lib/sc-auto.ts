@@ -1,5 +1,5 @@
 import { classifyArPlate, normalizeArPlate } from "@/lib/ar-plate";
-import { scCovers, type CoverMap } from "@/lib/plan-covers";
+import { scCovers, scPlanRank, scPlanTitle, scProductKey, type CoverMap } from "@/lib/plan-covers";
 import { fetchClasificVehicle, type ClasificVehicle } from "@/lib/clasific";
 
 const SC_API = "https://api.sancristobal.com.ar/marketing-marketing/api";
@@ -92,32 +92,13 @@ export function formatScPlanDetail(plan: {
   franchiseType?: string | null;
   franchiseValue?: number | null;
 }) {
-  const code = String(plan.productCode || plan.key || "").toUpperCase();
-  let label = "";
-  if (code.includes("CA7_A") || code === "A") {
-    label = "Cobertura A (Resp. Civil)";
-  } else if (code.includes("CA7_B1") || code === "B1") {
-    label = "Cobertura B1 (Terceros Básicos)";
-  } else if (code.includes("CA7_B") || code === "B") {
-    label = "Cobertura B (Terceros Básicos)";
-  } else if (code.includes("CA7_CM") || code === "CM") {
-    label = "Cobertura CM (Terceros Completo)";
-  } else if (code.includes("CA7_C") || code === "C") {
-    label = "Cobertura C (Terceros Completo)";
-  } else if (code.includes("CA7_D") || code === "D") {
-    let franq = "";
-    if (plan.franchiseValue != null && plan.franchiseValue > 0) {
-      if (plan.franchiseType === "percentage" || plan.franchiseValue <= 10) {
-        franq = ` - Franquicia ${plan.franchiseValue}%`;
-      } else {
-        franq = ` - Franquicia $${Number(plan.franchiseValue).toLocaleString("es-AR")}`;
-      }
-    } else {
-      franq = " - Franquicia variable";
-    }
-    label = `Cobertura D (Todo Riesgo${franq})`;
-  } else {
-    label = plan.title || code;
+  const code = String(plan.productCode || plan.key || "");
+  let label = scPlanTitle(code);
+  if (scProductKey(code) === "D" && plan.franchiseValue != null && plan.franchiseValue > 0) {
+    label +=
+      plan.franchiseType === "percentage" || plan.franchiseValue <= 10
+        ? ` · Franquicia ${plan.franchiseValue}%`
+        : ` · Franquicia $${Number(plan.franchiseValue).toLocaleString("es-AR")}`;
   }
   const price = plan.monthly ? ` $ ${Number(plan.monthly).toLocaleString("es-AR")} / mes` : "";
   return `${label}${price}`;
@@ -146,6 +127,7 @@ export type QuoteAutoInput = {
   hasTracker?: boolean;
   licensePlate?: string;
   source?: "web" | "chat";
+  allPlans?: boolean;
 };
 
 export type AutoPerson = {
@@ -344,6 +326,39 @@ function originalPrice(monthly: number, commercialAlternative: number) {
   if (commercialAlternative >= 0) return monthly;
   const factor = 1 + commercialAlternative / 100;
   return Math.round(monthly / factor);
+}
+
+function plansFromEveryQuote(quotes: QuoteRow[], discount: number, alt: number) {
+  const chosen = new Map<string, QuoteRow>();
+  for (const quote of quotes) {
+    const code = String(quote.product?.code || "");
+    const key = scProductKey(code);
+    if (!key || quote.monthlyCost <= 0) continue;
+    const prev = chosen.get(key);
+    if (!prev || quote.monthlyCost < prev.monthlyCost) chosen.set(key, quote);
+  }
+  return [...chosen.entries()]
+    .sort((left, right) => scPlanRank(left[0]) - scPlanRank(right[0]))
+    .map(([key, quote]) => {
+      const productCode = String(quote.product?.code || key);
+      const monthly = quote.monthlyCost;
+      const plan: AutoPlan = {
+        key,
+        title: scPlanTitle(productCode),
+        description: scPlanTitle(productCode),
+        mostChosen: key === "CM",
+        monthly,
+        original: discount > 0 ? originalPrice(monthly, alt) : null,
+        discount,
+        quoteId: Number(quote.id) || 0,
+        productCode,
+        franchiseType: quote.product?.franchiseType || null,
+        franchiseValue: quote.product?.franchiseValue != null ? Number(quote.product.franchiseValue) : null,
+        covers: scCovers(key),
+      };
+      plan.technicalName = formatScPlanDetail(plan);
+      return plan;
+    });
 }
 
 function pickQuote(quotes: QuoteRow[], codes: readonly string[], franchise: boolean) {
@@ -949,31 +964,33 @@ export async function quoteAutoVehicle(input: QuoteAutoInput): Promise<AutoQuote
   const alt = producer.commercialAlternative;
   const discount = appliedDiscountPct(alt);
 
-  const plans = PLANS.map((plan) => {
-    const quote = pickQuote(quotes, plan.codes, plan.franchise);
-    if (!quote) return null;
-    const monthly = quote.monthlyCost;
-    const productCode = quote.product?.code || plan.codes[0];
-    const franchiseType = quote.product?.franchiseType || null;
-    const franchiseValue =
-      quote.product?.franchiseValue != null ? Number(quote.product.franchiseValue) : null;
-    const planObj: AutoPlan = {
-      key: plan.key,
-      title: plan.title,
-      description: plan.description,
-      mostChosen: plan.mostChosen,
-      monthly,
-      original: discount > 0 ? originalPrice(monthly, alt) : null,
-      discount,
-      quoteId: Number(quote.id) || 0,
-      productCode,
-      franchiseType,
-      franchiseValue,
-      covers: scCovers(plan.key),
-    };
-    planObj.technicalName = formatScPlanDetail(planObj);
-    return planObj;
-  }).filter(Boolean) as AutoPlan[];
+  const plans = input.allPlans
+    ? plansFromEveryQuote(quotes, discount, alt)
+    : (PLANS.map((plan) => {
+        const quote = pickQuote(quotes, plan.codes, plan.franchise);
+        if (!quote) return null;
+        const monthly = quote.monthlyCost;
+        const productCode = quote.product?.code || plan.codes[0];
+        const franchiseType = quote.product?.franchiseType || null;
+        const franchiseValue =
+          quote.product?.franchiseValue != null ? Number(quote.product.franchiseValue) : null;
+        const planObj: AutoPlan = {
+          key: plan.key,
+          title: plan.title,
+          description: plan.description,
+          mostChosen: plan.mostChosen,
+          monthly,
+          original: discount > 0 ? originalPrice(monthly, alt) : null,
+          discount,
+          quoteId: Number(quote.id) || 0,
+          productCode,
+          franchiseType,
+          franchiseValue,
+          covers: scCovers(plan.key),
+        };
+        planObj.technicalName = formatScPlanDetail(planObj);
+        return planObj;
+      }).filter(Boolean) as AutoPlan[]);
 
   if (plans.length === 0) {
     throw new AutoQuoteError("No hay planes disponibles para este vehículo", 422);

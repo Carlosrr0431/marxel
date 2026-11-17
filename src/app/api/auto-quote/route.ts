@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { saveQuoteLeadSafe } from "@/lib/crm/quote-lead";
 import { saveCotizacion } from "@/lib/crm/saved-quotes";
 import { AutoQuoteError, formatScPlanDetail, quoteAutoVehicle, registerAutoQuoteWithProducer, type AutoLocation, type AutoQuoteResult, type AutoVersion } from "@/lib/sc-auto";
-import { scCovers } from "@/lib/plan-covers";
+import { scCovers, scPlanRank, scPlanTitle, scProductKey } from "@/lib/plan-covers";
 import { coverageCertificatePdf, policyCouponsPdf, quoteAndIssueCa7, quoteCa7, ScB2bError } from "@/lib/sc-b2b";
 import { emitSmgPublic, quoteSmgPublic } from "@/lib/smg/public-auto";
 
@@ -64,26 +64,32 @@ function scAmount(item: Record<string, unknown>) {
   return Number(asRecord(item.TotalPremium).Amount);
 }
 
-function scPlansFromB2b(data: unknown) {
+function scPlansFromB2b(data: unknown, all: boolean) {
   const summaries = asRecord(data).Summaries;
   const rows = Array.isArray(summaries) ? summaries : [];
-  const plans = rows
-    .map((row) => {
-      const item = asRecord(row);
-      const code = String(item.ProductCode || "").trim();
-      const amount = scAmount(item);
-      if (!code || !Number.isFinite(amount) || amount <= 0) return null;
-      const key = code.replace(/^CA7_/, "");
-      return {
-        id: code,
-        title: String(item.ProductOffering || formatScPlanDetail({ productCode: code })),
-        monthly: Math.round(amount),
-        description: String(item.DeductibleTypeFullDescription || formatScPlanDetail({ productCode: code })),
-        covers: scCovers(key === "A" || key === "D" || key === "CM" ? key : "CM"),
-      };
-    })
-    .filter((plan): plan is NonNullable<typeof plan> => Boolean(plan));
-  const compared = SC_COMPARE.map((code) => plans.find((plan) => plan.id === code)).filter(
+  const byKey = new Map<string, { id: string; title: string; monthly: number; description: string; covers: ReturnType<typeof scCovers> }>();
+  for (const row of rows) {
+    const item = asRecord(row);
+    const code = String(item.ProductCode || "").trim();
+    const amount = scAmount(item);
+    if (!code || !Number.isFinite(amount) || amount <= 0) continue;
+    const key = scProductKey(code);
+    const monthly = Math.round(amount);
+    const current = byKey.get(key);
+    if (current && current.monthly <= monthly) continue;
+    const offering = String(item.ProductOffering || "").trim();
+    const title = scPlanTitle(code);
+    byKey.set(key, {
+      id: code,
+      title,
+      monthly,
+      description: offering && offering.toLowerCase() !== title.toLowerCase() ? offering : String(item.DeductibleTypeFullDescription || title),
+      covers: scCovers(code),
+    });
+  }
+  const plans = [...byKey.values()].sort((left, right) => scPlanRank(left.id) - scPlanRank(right.id));
+  if (all) return plans;
+  const compared = SC_COMPARE.map((code) => plans.find((plan) => scProductKey(plan.id) === scProductKey(code))).filter(
     (plan): plan is (typeof plans)[number] => Boolean(plan),
   );
   return compared.length ? compared : plans.slice(0, 3);
@@ -123,7 +129,7 @@ async function quote(body: Record<string, unknown>) {
         category: version.category ? String(version.category) : undefined,
         isNational: typeof version.isImported === "boolean" ? !version.isImported : undefined,
       });
-      const plans = scPlansFromB2b(quoted);
+      const plans = scPlansFromB2b(quoted, fromCrm(body));
       if (!plans.length) throw new AutoQuoteError("San Cristóbal no devolvió planes para este auto", 422);
       return {
         carDescription: `${year} ${brand.description || ""} ${model.description || ""} ${version.description || ""}`.replace(/\s+/g, " ").trim(),
@@ -154,6 +160,7 @@ async function quote(body: Record<string, unknown>) {
           hasTracker: Boolean(body.hasTracker),
           licensePlate: plate,
           source: "web",
+          allPlans: true,
         })
       : Promise.resolve(null),
   ]);

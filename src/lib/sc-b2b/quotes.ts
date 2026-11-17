@@ -1,3 +1,4 @@
+import { scProductKey } from "@/lib/plan-covers";
 import { ScB2bError, scB2bConfig, scB2bGet, scB2bPost, withQuery } from "./client";
 
 export type Ca7QuoteInput = {
@@ -226,8 +227,11 @@ function asRecord(value: unknown) {
 function quoteIdFrom(data: unknown, productCode: string) {
   const summaries = asRecord(data).Summaries;
   const rows = Array.isArray(summaries) ? summaries : [];
-  const match =
-    rows.find((row) => String(asRecord(row).ProductCode || "") === productCode) || rows[0];
+  const wanted = scProductKey(productCode);
+  const match = rows.find((row) => {
+    const code = String(asRecord(row).ProductCode || "");
+    return code === productCode || scProductKey(code) === wanted;
+  });
   return String(asRecord(match).QuoteId || "");
 }
 

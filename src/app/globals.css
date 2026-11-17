@@ -1746,6 +1746,7 @@ a {
   font-weight: 650;
 }
 .crm-quote-result .quote-alert { margin-top: 0; }
+.crm-quote-result .quote-compare__table thead th:not(:first-child) { min-width: 8.75rem; }
 .sc-gap {
   display: flex;
   flex-direction: column;
