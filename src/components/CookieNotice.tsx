@@ -11,7 +11,17 @@ import {
   writeCookie,
 } from "@/lib/cookies/visitor";
 
-export function CookieNotice() {
+export function CookieNotice({
+  copy,
+}: {
+  copy?: {
+    kicker?: string;
+    title?: string;
+    text?: string;
+    acceptLabel?: string;
+    laterLabel?: string;
+  };
+} = {}) {
   const [phase, setPhase] = useState<"ask" | "done" | "hidden">("hidden");
 
   useEffect(() => {
@@ -42,17 +52,18 @@ export function CookieNotice() {
         <p className="cookie-note__done">Listo. Si dejás tu WhatsApp, te escribimos.</p>
       ) : (
         <>
-          <p className="cookie-note__kicker">Un detalle</p>
-          <p className="cookie-note__title">Te escribimos con la cotización</p>
+          <p className="cookie-note__kicker">{copy?.kicker || "Un detalle"}</p>
+          <p className="cookie-note__title">{copy?.title || "Te escribimos con la cotización"}</p>
           <p className="cookie-note__text">
-            Confirmá y guardamos esta visita. Si dejás tu WhatsApp, te contactamos nosotros. Sin spam.
+            {copy?.text ||
+              "Confirmá y guardamos esta visita. Si dejás tu WhatsApp, te contactamos nosotros. Sin spam."}
           </p>
           <div className="cookie-note__actions">
             <button type="button" className="btn btn-primary" onClick={accept}>
-              Confirmar
+              {copy?.acceptLabel || "Confirmar"}
             </button>
             <button type="button" className="cookie-note__later" onClick={later}>
-              Ahora no
+              {copy?.laterLabel || "Ahora no"}
             </button>
             <Link href="/privacidad" className="cookie-note__later">
               Privacidad

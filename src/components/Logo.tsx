@@ -6,6 +6,8 @@ type LogoProps = {
   className?: string;
   light?: boolean;
   size?: "xs" | "sm" | "md" | "lg" | "xl";
+  srcOverride?: string;
+  altOverride?: string;
 };
 
 const LOGO_W = 694;
@@ -24,14 +26,17 @@ export function Logo({
   className = "",
   light = false,
   size = "md",
+  srcOverride,
+  altOverride,
 }: LogoProps) {
   const width = widths[size];
   const height = Math.round((width * LOGO_H) / LOGO_W);
-  const src = light ? "/brand/marxel-lockup-light.svg" : "/brand/marxel-lockup.svg";
+  const src = srcOverride || (light ? "/brand/marxel-lockup-light.svg" : "/brand/marxel-lockup.svg");
+  const alt = altOverride || "marxen Protección Integral";
   const mark = (
     <img
       src={src}
-      alt="marxen Protección Integral"
+      alt={alt}
       width={LOGO_W}
       height={LOGO_H}
       className={`brand-lockup ${className}`.trim()}
@@ -45,7 +50,7 @@ export function Logo({
     <Link
       href={href}
       className="inline-flex min-w-0 max-w-[70%] items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 focus-visible:ring-offset-2"
-      aria-label="marxen Protección Integral"
+      aria-label={alt}
     >
       {mark}
     </Link>

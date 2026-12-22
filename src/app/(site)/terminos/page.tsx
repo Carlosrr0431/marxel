@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/SectionHeading";
-import { site } from "@/lib/content";
+import { getPublishedCms } from "@/lib/cms/store";
 import { pageMetadata } from "@/lib/seo";
 
 const TITLE = "Términos del servicio";
@@ -12,13 +12,16 @@ export const metadata: Metadata = pageMetadata({
   path: "/terminos",
 });
 
-export default function TerminosPage() {
+export default async function TerminosPage() {
+  const cms = await getPublishedCms();
+  const { site, pages } = cms;
+
   return (
     <>
       <PageHero
         eyebrow="Legal"
-        title="Términos del servicio"
-        description="Cotizar en MARXEN no obliga a contratar. La póliza la emite la compañía."
+        title={pages.legal.terminosTitle}
+        description={pages.legal.terminosDescription}
         crumbs={[
           { href: "/", label: "Inicio" },
           { href: "/terminos", label: "Términos" },
@@ -26,15 +29,12 @@ export default function TerminosPage() {
       />
       <section className="bg-cloud">
         <div className="container-mx max-w-3xl space-y-8 py-14 text-sm leading-relaxed text-navy sm:py-16">
-          <p>
-            El sitio marxen.com.ar es de MARXEN, productor asesor de seguros en Salta Capital. Al
-            usarlo aceptás estas condiciones y la política de privacidad.
-          </p>
+          <p>{pages.legal.terminosIntro}</p>
           <div>
             <h2 className="font-display text-xl font-semibold">Qué ofrece el sitio</h2>
             <p className="mt-2 text-muted">
               Información y cotizaciones de seguros, prepagas y asistencia al viajero. Una cotización
-              es una propuesta: no es una póliza hasta que la compañía la emita y se pague. MARXEN
+              es una propuesta: no es una póliza hasta que la compañía la emita y se pague. {site.name}{" "}
               no es la aseguradora.
             </p>
           </div>
@@ -53,7 +53,7 @@ export default function TerminosPage() {
               de Seguros de la Nación.
             </p>
           </div>
-          <p className="text-muted">Vigente desde el 22 de septiembre de 2026.</p>
+          <p className="text-muted">{pages.legal.terminosVigente}</p>
         </div>
       </section>
     </>

@@ -8,34 +8,59 @@ import { HowToQuote } from "@/components/HowToQuote";
 import { PasLegalNote } from "@/components/PasLegalNote";
 import { howToNode, itemListNode, pageJsonLd } from "@/lib/seo";
 import { AUTO_COVERAGES, AUTO_QUOTE_STEPS } from "@/lib/auto-coverages";
+import type { CmsProductLandingEdit } from "@/lib/cms/schema";
 import type { ProductLanding } from "@/lib/product-landings";
 
-export function ProductSeoLanding({ landing }: { landing: ProductLanding }) {
+export function ProductSeoLanding({
+  landing,
+  cmsOverride,
+  legalNote,
+}: {
+  landing: ProductLanding;
+  cmsOverride?: CmsProductLandingEdit;
+  legalNote?: { text?: string; ssnUrl?: string; ssnLabel?: string };
+}) {
   const isAuto = landing.embed === "auto";
+  const effective: ProductLanding = cmsOverride
+    ? {
+        ...landing,
+        eyebrow: cmsOverride.eyebrow || landing.eyebrow,
+        h1: cmsOverride.h1 || landing.h1,
+        lede: cmsOverride.lede || landing.lede,
+        introTitle: cmsOverride.introTitle || landing.introTitle,
+        intro: cmsOverride.intro || landing.intro,
+        points: cmsOverride.points.length
+          ? cmsOverride.points.map((p) => ({ title: p.title, text: p.text }))
+          : landing.points,
+        faqs: cmsOverride.faqs.length
+          ? cmsOverride.faqs.map((f) => ({ q: f.q, a: f.a }))
+          : landing.faqs,
+      }
+    : landing;
 
   return (
     <>
       <JsonLd
         data={pageJsonLd({
-          path: landing.path,
-          title: landing.title,
-          description: landing.description,
+          path: effective.path,
+          title: effective.title,
+          description: effective.description,
           crumbs: [
             { name: "Inicio", path: "/" },
             { name: "Seguros", path: "/seguros" },
-            { name: landing.crumbLabel, path: landing.path },
+            { name: effective.crumbLabel, path: effective.path },
           ],
-          faqs: landing.faqs,
+          faqs: effective.faqs,
           service: {
-            name: landing.serviceName,
+            name: effective.serviceName,
             brand: "San Cristóbal Seguros",
           },
           extra: isAuto
             ? [
                 howToNode({
                   name: "Cómo cotizar un seguro de auto en Salta",
-                  description: landing.description,
-                  path: landing.path,
+                  description: effective.description,
+                  path: effective.path,
                   steps: AUTO_QUOTE_STEPS,
                 }),
                 itemListNode({
@@ -50,21 +75,21 @@ export function ProductSeoLanding({ landing }: { landing: ProductLanding }) {
         })}
       />
       <PageHero
-        eyebrow={landing.eyebrow}
-        title={landing.h1}
-        description={landing.lede}
+        eyebrow={effective.eyebrow}
+        title={effective.h1}
+        description={effective.lede}
         cta={{ href: "#cotizar-online", label: "Cotizar ahora" }}
         crumbs={[
           { href: "/", label: "Inicio" },
           { href: "/seguros", label: "Seguros" },
-          { href: landing.path, label: landing.crumbLabel },
+          { href: effective.path, label: effective.crumbLabel },
         ]}
       />
 
       <section className="border-b border-line/70 bg-cloud">
         <div className="container-mx grid gap-10 py-14 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-start lg:py-20">
           <div>
-            <SectionHeading title={landing.introTitle} description={landing.intro} />
+            <SectionHeading title={effective.introTitle} description={effective.intro} />
             {isAuto ? (
               <ul className="mt-5 flex flex-col gap-2 text-sm">
                 {Object.values(AUTO_COVERAGES).map((coverage) => (
@@ -103,7 +128,7 @@ export function ProductSeoLanding({ landing }: { landing: ProductLanding }) {
             )}
           </div>
           <ul className="flex flex-col gap-3">
-            {landing.points.map((point) => (
+            {effective.points.map((point) => (
               <li key={point.title} className="surface p-5">
                 <h2 className="font-display text-lg font-semibold text-navy">{point.title}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{point.text}</p>
@@ -123,10 +148,14 @@ export function ProductSeoLanding({ landing }: { landing: ProductLanding }) {
             description="Completá los datos y ves planes de San Cristóbal. Después te contactamos por WhatsApp para emitir en Salta."
           />
           <div className="mt-8">
-            <SanCristobalEmbed initialProduct={landing.embed} />
+            <SanCristobalEmbed initialProduct={effective.embed} />
           </div>
           <div className="mt-8">
-            <PasLegalNote />
+            <PasLegalNote
+              text={legalNote?.text}
+              ssnUrl={legalNote?.ssnUrl}
+              ssnLabel={legalNote?.ssnLabel}
+            />
           </div>
         </div>
       </section>
@@ -135,13 +164,13 @@ export function ProductSeoLanding({ landing }: { landing: ProductLanding }) {
         <div className="container-mx py-14 sm:py-16 lg:py-20">
           <SectionHeading
             title="Preguntas frecuentes"
-            description={`Consultas habituales sobre ${landing.serviceName.toLowerCase()} en Salta.`}
+            description={`Consultas habituales sobre ${effective.serviceName.toLowerCase()} en Salta.`}
           />
           <div className="mt-8">
-            <FaqAccordion items={landing.faqs} />
+            <FaqAccordion items={effective.faqs} />
           </div>
           <ul className="mt-10 flex flex-wrap gap-3 text-sm">
-            {landing.related.map((link) => (
+            {effective.related.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="btn btn-outline">
                   {link.label}

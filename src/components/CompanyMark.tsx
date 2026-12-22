@@ -1,12 +1,14 @@
-import { companias } from "@/lib/content";
-
-type Compania = (typeof companias)[number];
+export type CompanyMarkItem = {
+  slug: string;
+  name: string;
+  logo: string;
+};
 
 export function CompanyMark({
   company,
   className = "",
 }: {
-  company: Compania;
+  company: CompanyMarkItem;
   className?: string;
 }) {
   return (

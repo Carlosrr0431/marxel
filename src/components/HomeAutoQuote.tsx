@@ -194,10 +194,19 @@ export function HomeAutoQuote({
   variant = "hero",
   preset,
   saved = null,
+  heroCopy,
 }: {
   variant?: "hero" | "crm";
   preset?: { nombre?: string; celular?: string };
   saved?: { id: string; pedido: Record<string, unknown>; resultado: QuotePayload } | null;
+  heroCopy?: {
+    kicker?: string;
+    title?: string;
+    subtitle?: string;
+    ctaLabel?: string;
+    ctaLoadingLabel?: string;
+    badges?: string[];
+  };
 }) {
   const yearList = useMemo(years, []);
   const [plate, setPlate] = useState("");
@@ -876,13 +885,25 @@ export function HomeAutoQuote({
       >
         {view === "form" ? (
           <>
-        {wizard ? null : <p className="home-quote__kicker">San Cristóbal y SMG</p>}
-        {wizard ? <h1>Cotizá tu auto en un minuto</h1> : <h2>Cotizá tu auto en un minuto</h2>}
+        {wizard ? (heroCopy?.kicker ? <p className="home-quote__kicker">{heroCopy.kicker}</p> : null) : <p className="home-quote__kicker">San Cristóbal y SMG</p>}
+        {wizard ? <h1>{heroCopy?.title || "Cotizá tu auto en un minuto"}</h1> : <h2>Cotizá tu auto en un minuto</h2>}
         <p className="home-quote__lede" {...(wizard ? { "data-seo-lede": true } : {})}>
           {wizard
-            ? "La patente completa el auto y cotiza en las dos."
+            ? heroCopy?.subtitle || "La patente completa el auto y cotiza en las dos."
             : "La patente completa el auto. San Cristóbal se cotiza por la API y por Sitio Seguro."}
         </p>
+        {wizard && heroCopy?.badges?.length ? (
+          <div className="mb-3 flex flex-wrap gap-1.5">
+            {heroCopy.badges.map((badge) => (
+              <span
+                key={badge}
+                className="inline-flex items-center rounded-full border border-teal/25 bg-aqua px-2.5 py-0.5 text-[11px] font-semibold text-navy"
+              >
+                {badge}
+              </span>
+            ))}
+          </div>
+        ) : null}
 
         {wizard ? null : (
           <label className="home-quote__plate">
@@ -1064,7 +1085,9 @@ export function HomeAutoQuote({
                 </label>
               </div>
               <button type="submit" className="btn btn-primary home-quote__submit" disabled={quoting}>
-                {quoting ? "Cotizando…" : "Cotizar en San Cristóbal y SMG"}
+                {quoting
+                  ? heroCopy?.ctaLoadingLabel || "Cotizando…"
+                  : heroCopy?.ctaLabel || "Cotizar en San Cristóbal y SMG"}
               </button>
             </div>
             ) : null}

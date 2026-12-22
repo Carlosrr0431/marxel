@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/SectionHeading";
-import { site } from "@/lib/content";
+import { getPublishedCms } from "@/lib/cms/store";
 import { pageMetadata } from "@/lib/seo";
 
 const TITLE = "Política de privacidad";
@@ -13,13 +13,16 @@ export const metadata: Metadata = pageMetadata({
   path: "/privacidad",
 });
 
-export default function PrivacidadPage() {
+export default async function PrivacidadPage() {
+  const cms = await getPublishedCms();
+  const { site, pages } = cms;
+
   return (
     <>
       <PageHero
         eyebrow="Legal"
-        title="Política de privacidad"
-        description="MARXEN usa tus datos para cotizar y dar seguimiento. No los vendemos."
+        title={pages.legal.privacidadTitle}
+        description={pages.legal.privacidadDescription}
         crumbs={[
           { href: "/", label: "Inicio" },
           { href: "/privacidad", label: "Privacidad" },
@@ -27,11 +30,7 @@ export default function PrivacidadPage() {
       />
       <section className="bg-cloud">
         <div className="container-mx max-w-3xl space-y-8 py-14 text-sm leading-relaxed text-navy sm:py-16">
-          <p>
-            MARXEN es un productor asesor de seguros en Salta Capital, Argentina. Esta política
-            cubre el sitio marxen.com.ar, el cotizador, el chat de WhatsApp y la conexión opcional
-            de Google Calendar en el CRM interno.
-          </p>
+          <p>{pages.legal.privacidadIntro}</p>
           <div>
             <h2 className="font-display text-xl font-semibold">Qué datos pedimos</h2>
             <p className="mt-2 text-muted">
@@ -78,7 +77,7 @@ export default function PrivacidadPage() {
               al {site.phoneLocal}. También podés desconectar Gmail desde el calendario del CRM.
             </p>
           </div>
-          <p className="text-muted">Vigente desde el 8 de noviembre de 2026.</p>
+          <p className="text-muted">{pages.legal.privacidadVigente}</p>
         </div>
       </section>
     </>

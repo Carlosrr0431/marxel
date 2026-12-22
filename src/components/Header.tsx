@@ -4,13 +4,44 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Logo } from "./Logo";
-import { CompanyMark } from "./CompanyMark";
+import { CompanyMark, type CompanyMarkItem } from "./CompanyMark";
 import { companias, seguros } from "@/lib/content";
+import { sanitizeHref, type CmsHeaderSection } from "@/lib/cms/schema";
 
-export function Header() {
+const DEFAULT_HEADER_LINKS = [
+  { id: "salud", label: "Salud", href: "/salud", enabled: true },
+  { id: "viajero", label: "Viajero", href: "/viajero", enabled: true },
+  { id: "quienes", label: "Quiénes somos", href: "/quienes-somos", enabled: true },
+  { id: "contacto", label: "Contacto", href: "/contacto", enabled: true },
+];
+
+export function Header({
+  cmsHeader,
+  cmsCompanias,
+  cmsSeguros,
+  logoSrc,
+  brandName,
+}: {
+  cmsHeader?: CmsHeaderSection;
+  cmsCompanias?: CompanyMarkItem[];
+  cmsSeguros?: { slug: string; title: string; href: string }[];
+  logoSrc?: string;
+  brandName?: string;
+} = {}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<"seguros" | "companias" | null>(null);
+
+  const segurosList = cmsSeguros?.length ? cmsSeguros : seguros;
+  const companiasList = cmsCompanias?.length ? cmsCompanias : companias;
+  const navItems = (cmsHeader?.links?.length ? cmsHeader.links : DEFAULT_HEADER_LINKS).filter(
+    (l) => l.enabled !== false && l.label.trim()
+  );
+  const segurosLabel = cmsHeader?.segurosLabel || "Seguros";
+  const segurosAllLabel = cmsHeader?.segurosAllLabel || "Ver todos los seguros";
+  const companiasLabel = cmsHeader?.companiasLabel || "Compañías";
+  const ctaLabel = cmsHeader?.ctaLabel || "Cotizar auto";
+  const ctaHref = sanitizeHref(cmsHeader?.ctaHref, "/#cotizar-auto");
 
   useEffect(() => {
     setOpen(false);
@@ -28,27 +59,27 @@ export function Header() {
     <>
       <header className="site-header">
         <div className="container-mx site-header__bar">
-          <Logo />
+          <Logo srcOverride={logoSrc} altOverride={brandName} />
 
           <nav className="site-header__nav hidden items-center gap-1 lg:flex" aria-label="Principal">
-            <NavMenu label="Seguros">
+            <NavMenu label={segurosLabel}>
               <ul className="nav-menu__list">
-                {seguros.map((item) => (
+                {segurosList.map((item) => (
                   <li key={item.slug}>
-                    <Link href={item.href}>{item.title}</Link>
+                    <Link href={sanitizeHref(item.href, "/seguros")}>{item.title}</Link>
                   </li>
                 ))}
                 <li>
-                  <Link href="/seguros">Ver todos los seguros</Link>
+                  <Link href="/seguros">{segurosAllLabel}</Link>
                 </li>
               </ul>
             </NavMenu>
-            <NavMenu label="Compañías" wide>
+            <NavMenu label={companiasLabel} wide>
               <div className="nav-menu__companies">
-                {companias.map((company) => (
+                {companiasList.map((company) => (
                   <Link
                     key={company.slug}
-                    href="/#companias"
+                    href={`/companias#${company.slug}`}
                     aria-label={company.name}
                   >
                     <CompanyMark company={company} />
@@ -56,23 +87,16 @@ export function Header() {
                 ))}
               </div>
             </NavMenu>
-            <TopLink href="/salud" pathname={pathname}>
-              Salud
-            </TopLink>
-            <TopLink href="/viajero" pathname={pathname}>
-              Viajero
-            </TopLink>
-            <TopLink href="/quienes-somos" pathname={pathname}>
-              Quiénes somos
-            </TopLink>
-            <TopLink href="/contacto" pathname={pathname}>
-              Contacto
-            </TopLink>
+            {navItems.map((link) => (
+              <TopLink key={link.id} href={sanitizeHref(link.href, "/")} pathname={pathname}>
+                {link.label}
+              </TopLink>
+            ))}
           </nav>
 
           <div className="site-header__cta">
-            <Link href="/#cotizar-auto" className="btn btn-primary hidden !min-h-10 !px-5 lg:inline-flex">
-              Cotizar auto
+            <Link href={ctaHref} className="btn btn-primary hidden !min-h-10 !px-5 lg:inline-flex">
+              {ctaLabel}
             </Link>
           </div>
 
@@ -105,43 +129,40 @@ export function Header() {
             }}
           >
             <button type="button" className="mobile-acc" onClick={() => setPanel(panel === "seguros" ? null : "seguros")}>
-              Seguros
+              {segurosLabel}
             </button>
             {panel === "seguros" ? (
               <div className="mobile-acc__body">
-                {seguros.map((item) => (
-                  <Link key={item.slug} href={item.href}>
+                {segurosList.map((item) => (
+                  <Link key={item.slug} href={sanitizeHref(item.href, "/seguros")}>
                     {item.title}
                   </Link>
                 ))}
               </div>
             ) : null}
             <button type="button" className="mobile-acc" onClick={() => setPanel(panel === "companias" ? null : "companias")}>
-              Compañías
+              {companiasLabel}
             </button>
             {panel === "companias" ? (
               <div className="mobile-acc__body">
-                {companias.map((company) => (
-                  <Link key={company.slug} href="/#companias">
+                {companiasList.map((company) => (
+                  <Link key={company.slug} href={`/companias#${company.slug}`}>
                     {company.name}
                   </Link>
                 ))}
               </div>
             ) : null}
-            <Link href="/salud" className="rounded-xl px-4 py-3.5 text-base font-medium text-navy">
-              Salud
-            </Link>
-            <Link href="/viajero" className="rounded-xl px-4 py-3.5 text-base font-medium text-navy">
-              Viajero
-            </Link>
-            <Link href="/quienes-somos" className="rounded-xl px-4 py-3.5 text-base font-medium text-navy">
-              Quiénes somos
-            </Link>
-            <Link href="/contacto" className="rounded-xl px-4 py-3.5 text-base font-medium text-navy">
-              Contacto
-            </Link>
-            <Link href="/#cotizar-auto" className="btn btn-primary mt-3 w-full py-3.5">
-              Cotizar auto
+            {navItems.map((link) => (
+              <Link
+                key={link.id}
+                href={sanitizeHref(link.href, "/")}
+                className="rounded-xl px-4 py-3.5 text-base font-medium text-navy"
+              >
+                {link.label}
+              </Link>
+            ))}
+            <Link href={ctaHref} className="btn btn-primary mt-3 w-full py-3.5">
+              {ctaLabel}
             </Link>
           </nav>
         </div>

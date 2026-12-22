@@ -4,9 +4,9 @@ import { PageHero, SectionHeading } from "@/components/SectionHeading";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { JsonLd } from "@/components/JsonLd";
 import { AUTO_COVERAGES } from "@/lib/auto-coverages";
-import { faqHome, faqSalud, faqSeguros, faqViajero, type FaqItem } from "@/lib/content";
+import { type FaqItem } from "@/lib/content";
+import { getPublishedCms } from "@/lib/cms/store";
 import { GUIDES } from "@/lib/guides";
-import { productLandings } from "@/lib/product-landings";
 import { pageJsonLd, pageMetadata } from "@/lib/seo";
 
 const TITLE = "Preguntas frecuentes de seguros, prepaga y viajero en Salta";
@@ -22,27 +22,6 @@ function uniqueFaqs(items: FaqItem[]) {
   });
 }
 
-const viajeGuide = GUIDES.find((guide) => guide.path.endsWith("schengen"));
-
-const BLOQUES = [
-  { titulo: "MARXEN en Salta", items: uniqueFaqs(faqHome) },
-  {
-    titulo: "Seguro de auto",
-    items: uniqueFaqs([
-      ...productLandings.auto.faqs,
-      ...Object.values(AUTO_COVERAGES).flatMap((coverage) => coverage.faqs),
-    ]),
-  },
-  {
-    titulo: "Otros seguros",
-    items: uniqueFaqs([...faqSeguros, ...productLandings.moto.faqs, ...productLandings.hogar.faqs]),
-  },
-  { titulo: "Prepaga y salud", items: uniqueFaqs(faqSalud.flatMap((bloque) => bloque.items).slice(0, 8)) },
-  { titulo: "Viajero", items: uniqueFaqs([...faqViajero, ...(viajeGuide?.faqs ?? [])]) },
-];
-
-const ALL_FAQS = BLOQUES.flatMap((bloque) => bloque.items);
-
 export const metadata: Metadata = pageMetadata({
   title: TITLE,
   description: DESCRIPTION,
@@ -55,7 +34,39 @@ export const metadata: Metadata = pageMetadata({
   ],
 });
 
-export default function PreguntasFrecuentesPage() {
+export default async function PreguntasFrecuentesPage() {
+  const cms = await getPublishedCms();
+  const viajeGuide = GUIDES.find((guide) => guide.path.endsWith("schengen"));
+
+  const bloques = [
+    { titulo: `${cms.site.name} en Salta`, items: uniqueFaqs(cms.faqs.home) },
+    {
+      titulo: "Seguro de auto",
+      items: uniqueFaqs([
+        ...cms.pages.productos.auto.faqs,
+        ...Object.values(AUTO_COVERAGES).flatMap((coverage) => coverage.faqs),
+      ]),
+    },
+    {
+      titulo: "Otros seguros",
+      items: uniqueFaqs([
+        ...cms.faqs.seguros,
+        ...cms.pages.productos.moto.faqs,
+        ...cms.pages.productos.hogar.faqs,
+      ]),
+    },
+    {
+      titulo: "Prepaga y salud",
+      items: uniqueFaqs(cms.faqs.salud.flatMap((bloque) => bloque.items).slice(0, 8)),
+    },
+    {
+      titulo: "Viajero",
+      items: uniqueFaqs([...cms.faqs.viajero, ...(viajeGuide?.faqs ?? [])]),
+    },
+  ];
+
+  const allFaqs = bloques.flatMap((bloque) => bloque.items);
+
   return (
     <>
       <JsonLd
@@ -67,13 +78,13 @@ export default function PreguntasFrecuentesPage() {
             { name: "Inicio", path: "/" },
             { name: "Preguntas frecuentes", path: "/preguntas-frecuentes" },
           ],
-          faqs: ALL_FAQS,
+          faqs: allFaqs,
         })}
       />
       <PageHero
         eyebrow="Ayuda"
         title="Preguntas frecuentes"
-        description="Respuestas de productor asesor en Salta: auto, moto, hogar, prepaga y viajero. Cotizar no tiene costo."
+        description={`Respuestas de productor asesor en Salta: auto, moto, hogar, prepaga y viajero. Cotizar no tiene costo.`}
         crumbs={[
           { href: "/", label: "Inicio" },
           { href: "/preguntas-frecuentes", label: "Preguntas frecuentes" },
@@ -81,7 +92,7 @@ export default function PreguntasFrecuentesPage() {
       />
       <section className="bg-cloud">
         <div className="container-mx flex flex-col gap-12 py-14 sm:py-16 lg:py-20">
-          {BLOQUES.map((bloque) => (
+          {bloques.map((bloque) => (
             <div key={bloque.titulo}>
               <SectionHeading title={bloque.titulo} />
               <div className="mt-6">

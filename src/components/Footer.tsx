@@ -1,43 +1,86 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { site, navLinks, seoLinks } from "@/lib/content";
+import { sanitizeHref, type CmsFooterSection, type CmsSiteSection } from "@/lib/cms/schema";
 
 const AUTOGESTION = "https://autogestion.sancristobal.com.ar";
 const ASISTENCIA = "08102228887";
 
-export function Footer() {
-  const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(
-    "Hola MARXEN, quiero asesoramiento."
+export function Footer({
+  cmsFooter,
+  cmsSite,
+  logoSrc,
+}: {
+  cmsFooter?: CmsFooterSection;
+  cmsSite?: CmsSiteSection;
+  logoSrc?: string;
+} = {}) {
+  const s = cmsSite || site;
+  const waMsg = cmsSite?.whatsappMessage || "Hola MARXEN, quiero asesoramiento.";
+  const wa = `https://wa.me/${s.whatsapp.replace(/\D/g, "") || site.whatsapp}?text=${encodeURIComponent(
+    waMsg
   )}`;
+
+  const bajaEnabled = cmsFooter ? cmsFooter.bajaEnabled : true;
+  const bajaTitle = cmsFooter?.bajaTitle || "¿Querés dar de baja tu póliza?";
+  const bajaDesc =
+    cmsFooter?.bajaDescription ||
+    "Podés cancelar tu cobertura cuando lo necesites. Te ayudamos con el trámite, sin vueltas.";
+  const bajaCtaLabel = cmsFooter?.bajaCtaLabel || "Más info aquí";
+  const bajaCtaHref = sanitizeHref(cmsFooter?.bajaCtaHref, "/contacto");
+
+  const brandHeading = cmsFooter?.brandHeading || "MARXEN Seguros";
+  const whatsappCtaLabel = cmsFooter?.whatsappCtaLabel || "Escribinos por WhatsApp";
+  const interestHeading = cmsFooter?.interestHeading || "Link de interés";
+  const seoHeading = cmsFooter?.seoHeading || "Cotizar en Salta";
+  const autogestionHeading = cmsFooter?.autogestionHeading || "Autogestión";
+  const asistenciaLabel = cmsFooter?.asistenciaLabel || "Asistencia 24hs:";
+  const asistenciaPhone = cmsFooter?.asistenciaPhone || "0810 222 8887";
+  const asistenciaHref = `tel:${asistenciaPhone.replace(/\D/g, "") || ASISTENCIA}`;
+  const autogestionCtaLabel = cmsFooter?.autogestionCtaLabel || "Acceso al Sitio del Asegurado";
+  const autogestionUrl = sanitizeHref(cmsFooter?.autogestionUrl, AUTOGESTION);
+  const legalText =
+    cmsFooter?.legalText ||
+    "Productor asesor en Salta. No es aseguradora. Pólizas de auto, moto y hogar: San Cristóbal Seguros (SSN 0192). Reclamos:";
+  const ssnLabel = cmsFooter?.ssnLabel || "SSN";
+  const ssnUrl = sanitizeHref(cmsFooter?.ssnUrl, "https://www.argentina.gob.ar/ssn");
+  const copyrightName = cmsFooter?.copyrightName || s.name;
+
+  const interestList = (cmsFooter?.interestLinks?.length ? cmsFooter.interestLinks : navLinks).filter(
+    (l) => !("enabled" in l) || l.enabled !== false
+  );
+  const seoList = (cmsFooter?.seoLinks?.length ? cmsFooter.seoLinks : seoLinks).filter(
+    (l) => !("enabled" in l) || l.enabled !== false
+  );
 
   return (
     <>
-      <section className="baja-band">
-        <div className="container-mx py-14 sm:py-16">
-          <h2 className="font-display text-2xl font-semibold text-ink sm:text-3xl">
-            ¿Querés dar de baja tu póliza?
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-base text-muted">
-            Podés cancelar tu cobertura cuando lo necesites. Te ayudamos con el trámite, sin vueltas.
-          </p>
-          <Link href="/contacto" className="btn btn-primary btn-lg mt-7">
-            Más info aquí
-          </Link>
-        </div>
-      </section>
+      {bajaEnabled ? (
+        <section className="baja-band">
+          <div className="container-mx py-14 sm:py-16">
+            <h2 className="font-display text-2xl font-semibold text-ink sm:text-3xl">
+              {bajaTitle}
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-base text-muted">{bajaDesc}</p>
+            <Link href={bajaCtaHref} className="btn btn-primary btn-lg mt-7">
+              {bajaCtaLabel}
+            </Link>
+          </div>
+        </section>
+      ) : null}
 
       <footer className="site-footer">
         <div className="container-mx grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
           <div>
-            <p className="footer-heading uppercase">MARXEN Seguros</p>
-            <Logo href="/" className="mt-4" />
+            <p className="footer-heading uppercase">{brandHeading}</p>
+            <Logo href="/" className="mt-4" srcOverride={logoSrc} altOverride={s.lockup} />
             <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-outline mt-5">
               <WhatsAppIcon />
-              Escribinos por WhatsApp
+              {whatsappCtaLabel}
             </a>
             <div className="footer-socials">
               <a
-                href={site.instagram}
+                href={sanitizeHref(s.instagram, site.instagram)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-social"
@@ -46,7 +89,7 @@ export function Footer() {
                 Instagram
               </a>
               <a
-                href={site.facebook}
+                href={sanitizeHref(s.facebook, site.facebook)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-social"
@@ -56,45 +99,45 @@ export function Footer() {
               </a>
             </div>
             <address className="mt-4 not-italic">
-              <p className="text-sm text-muted">{site.location}</p>
+              <p className="text-sm text-muted">{s.location}</p>
               <p className="mt-2 text-sm text-muted">
                 Google Maps:{" "}
                 <a
-                  href={site.mapsUrl}
+                  href={sanitizeHref(s.mapsUrl, site.mapsUrl)}
                   className="footer-link"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  MARXEN Salta
+                  {s.name} Salta
                 </a>
               </p>
               <p className="mt-2 text-sm text-muted">
                 E-mail:{" "}
-                <a href={`mailto:${site.email}`} className="footer-link">
-                  {site.email}
+                <a href={`mailto:${s.email}`} className="footer-link">
+                  {s.email}
                 </a>
               </p>
               <p className="mt-2 text-sm text-muted">
                 Marcos:{" "}
-                <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="footer-link">
-                  {site.phone}
+                <a href={`tel:${s.phone.replace(/\s/g, "")}`} className="footer-link">
+                  {s.phone}
                 </a>
               </p>
               <p className="mt-2 text-sm text-muted">
                 WhatsApp:{" "}
                 <a href={wa} className="footer-link" target="_blank" rel="noopener noreferrer">
-                  {site.phoneLocal}
+                  {s.phoneLocal}
                 </a>
               </p>
             </address>
           </div>
 
           <div>
-            <p className="footer-heading">Link de interés</p>
+            <p className="footer-heading">{interestHeading}</p>
             <ul className="mt-4 flex flex-col gap-2.5">
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="footer-link text-sm">
+              {interestList.map((link) => (
+                <li key={link.href + link.label}>
+                  <Link href={sanitizeHref(link.href, "/")} className="footer-link text-sm">
                     {link.label}
                   </Link>
                 </li>
@@ -103,11 +146,11 @@ export function Footer() {
           </div>
 
           <div>
-            <p className="footer-heading">Cotizar en Salta</p>
+            <p className="footer-heading">{seoHeading}</p>
             <ul className="mt-4 flex flex-col gap-2.5">
-              {seoLinks.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="footer-link text-sm">
+              {seoList.map((link) => (
+                <li key={link.href + link.label}>
+                  <Link href={sanitizeHref(link.href, "/")} className="footer-link text-sm">
                     {link.label}
                   </Link>
                 </li>
@@ -116,20 +159,20 @@ export function Footer() {
           </div>
 
           <div>
-            <p className="footer-heading">Autogestión</p>
+            <p className="footer-heading">{autogestionHeading}</p>
             <p className="mt-4 text-sm text-muted">
-              Asistencia 24hs:{" "}
-              <a href={`tel:${ASISTENCIA}`} className="footer-link">
-                0810 222 8887
+              {asistenciaLabel}{" "}
+              <a href={asistenciaHref} className="footer-link">
+                {asistenciaPhone}
               </a>
             </p>
             <a
-              href={AUTOGESTION}
+              href={autogestionUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-outline mt-5"
             >
-              Acceso al Sitio del Asegurado
+              {autogestionCtaLabel}
             </a>
           </div>
         </div>
@@ -137,18 +180,17 @@ export function Footer() {
         <div className="border-t border-line">
           <div className="container-mx flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
             <p>
-              © {new Date().getFullYear()} {site.name}
+              © {new Date().getFullYear()} {copyrightName}
             </p>
             <p className="max-w-xl sm:text-right">
-              Productor asesor en Salta. No es aseguradora. Pólizas de auto, moto y
-              hogar: San Cristóbal Seguros (SSN 0192). Reclamos:{" "}
+              {legalText}{" "}
               <a
-                href="https://www.argentina.gob.ar/ssn"
+                href={ssnUrl}
                 className="footer-link"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                SSN
+                {ssnLabel}
               </a>
               .
             </p>
@@ -162,10 +204,10 @@ export function Footer() {
               <Link href="/terminos" className="footer-link">
                 Términos
               </Link>
-              <a href={site.instagram} className="footer-link" target="_blank" rel="noopener noreferrer">
+              <a href={sanitizeHref(s.instagram, site.instagram)} className="footer-link" target="_blank" rel="noopener noreferrer">
                 Instagram
               </a>
-              <a href={site.facebook} className="footer-link" target="_blank" rel="noopener noreferrer">
+              <a href={sanitizeHref(s.facebook, site.facebook)} className="footer-link" target="_blank" rel="noopener noreferrer">
                 Facebook
               </a>
             </p>

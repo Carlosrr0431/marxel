@@ -1,9 +1,18 @@
 import Link from "next/link";
 import { site } from "@/lib/content";
 
-export function WhatsAppButton() {
-  const href = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(
-    "Hola MARXEN, quiero asesoramiento."
+export function WhatsAppButton({
+  phone,
+  message,
+  label = "WhatsApp",
+}: {
+  phone?: string;
+  message?: string;
+  label?: string;
+}) {
+  const digits = (phone || site.whatsapp).replace(/\D/g, "") || site.whatsapp;
+  const href = `https://wa.me/${digits}?text=${encodeURIComponent(
+    message || "Hola MARXEN, quiero asesoramiento."
   )}`;
 
   return (
@@ -15,7 +24,7 @@ export function WhatsAppButton() {
       className="wa-fab safe-bottom group fixed z-50 inline-flex flex-col items-end gap-1"
     >
       <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#128C4A] shadow-sm">
-        WhatsApp
+        {label}
       </span>
       <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_10px_28px_rgba(37,211,102,0.38)] transition group-hover:scale-[1.03] sm:h-14 sm:w-14">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden>

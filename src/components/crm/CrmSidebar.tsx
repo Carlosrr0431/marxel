@@ -19,6 +19,7 @@ const links = [
   { href: "/crm/cotizaciones", label: "Cotizaciones", icon: "stack" as const },
   { href: "/crm/calendario", label: "Calendario", icon: "calendar" as const, group: "Agenda" },
   { href: "/crm/mailing", label: "Mailing", icon: "mail" as const, group: "Herramientas" },
+  { href: "/crm/cms", label: "CMS Landing", icon: "layout" as const, group: "Sitio web" },
 ];
 
 function NavIcon({ name }: { name: (typeof links)[number]["icon"] }) {
@@ -133,6 +134,14 @@ function NavIcon({ name }: { name: (typeof links)[number]["icon"] }) {
       <svg {...props}>
         <rect x="3.5" y="6" width="17" height="12" rx="2" />
         <path d="M4 7.5 12 13l8-5.5" />
+      </svg>
+    );
+  }
+  if (name === "layout") {
+    return (
+      <svg {...props}>
+        <rect x="3.5" y="4" width="17" height="16" rx="2" />
+        <path d="M3.5 9.5h17M9.5 9.5V20" />
       </svg>
     );
   }

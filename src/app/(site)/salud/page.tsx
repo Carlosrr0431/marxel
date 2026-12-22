@@ -5,17 +5,13 @@ import { FaqAccordion } from "@/components/FaqAccordion";
 import { QuoteForm } from "@/components/QuoteForm";
 import { PlanesComparador } from "@/components/PlanesComparador";
 import { JsonLd } from "@/components/JsonLd";
-import {
-  faqSalud,
-  modalidadesIngreso,
-  planesSalud,
-} from "@/lib/content";
+import { sanitizeHref } from "@/lib/cms/schema";
+import { getPublishedCms } from "@/lib/cms/store";
 import { pageJsonLd, pageMetadata } from "@/lib/seo";
 
 const TITLE = "Prepaga, obra social y seguro de salud en Salta";
 const DESCRIPTION =
   "Prepaga y seguro de salud en Salta con MARXEN: planes de Prevención Salud, cartilla médica y derivación de aportes de obra social.";
-const FAQ_ITEMS = faqSalud.flatMap((bloque) => bloque.items);
 
 export const metadata: Metadata = pageMetadata({
   title: TITLE,
@@ -35,7 +31,12 @@ export const metadata: Metadata = pageMetadata({
   ],
 });
 
-export default function SaludPage() {
+export default async function SaludPage() {
+  const cms = await getPublishedCms();
+  const page = cms.pages.salud;
+  const faqGroups = cms.faqs.salud;
+  const flatFaqs = faqGroups.flatMap((bloque) => bloque.items);
+
   return (
     <>
       <JsonLd
@@ -47,15 +48,15 @@ export default function SaludPage() {
             { name: "Inicio", path: "/" },
             { name: "Salud", path: "/salud" },
           ],
-          faqs: FAQ_ITEMS,
+          faqs: flatFaqs,
           service: { name: "Medicina prepaga", serviceType: "Health insurance" },
         })}
       />
       <PageHero
-        eyebrow="MARXEN Salud"
-        title="Prepaga y obra social en Salta"
-        description="Te ayudamos a elegir el plan de Prevención Salud y, si corresponde, a derivar los aportes de tu obra social: monotributo, relación de dependencia o particular."
-        cta={{ href: "#planes-a2-a4", label: "Comparar A2 y A4" }}
+        eyebrow={page.heroEyebrow}
+        title={page.heroTitle}
+        description={page.heroDescription}
+        cta={{ href: sanitizeHref(page.heroCtaHref, "#planes-a2-a4"), label: page.heroCtaLabel }}
         crumbs={[
           { href: "/", label: "Inicio" },
           { href: "/salud", label: "Salud" },
@@ -68,9 +69,9 @@ export default function SaludPage() {
       >
         <div className="container-mx py-14 sm:py-16 lg:py-20">
           <SectionHeading
-            eyebrow="Prevención Salud"
-            title="Plan A2 vs Plan A4"
-            description="Compará de forma clara e interactiva: rehabilitación, odontología, óptica, farmacia y beneficios."
+            eyebrow={page.comparadorEyebrow}
+            title={page.comparadorTitle}
+            description={page.comparadorDescription}
           />
           <div className="mt-8 sm:mt-10">
             <PlanesComparador />
@@ -92,14 +93,14 @@ export default function SaludPage() {
       <section className="border-b border-line/70 bg-cloud">
         <div className="container-mx py-14 sm:py-16 lg:py-20">
           <SectionHeading
-            eyebrow="Líneas comerciales"
-            title="Toda la grilla, en simple"
-            description="Desde opciones iniciales hasta premium. A2 y A4 son dos de los planes más consultados."
+            eyebrow={page.planesEyebrow}
+            title={page.planesTitle}
+            description={page.planesDescription}
           />
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-            {planesSalud.map((plan) => (
-              <article key={plan.linea} className="surface flex flex-col p-6">
+            {page.planes.map((plan) => (
+              <article key={plan.id} className="surface flex flex-col p-6">
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal">
                   Línea {plan.linea}
                 </p>
@@ -144,13 +145,13 @@ export default function SaludPage() {
       <section id="obra-social" className="scroll-mt-24 bg-mist/40">
         <div className="container-mx py-14 sm:py-16 lg:py-20">
           <SectionHeading
-            eyebrow="Obra social y prepaga"
-            title="Cómo derivar aportes en Salta"
-            description="Monotributo, relación de dependencia o ingreso particular. MARXEN no es una obra social: te asesora para pasar los aportes a Prevención Salud cuando corresponde."
+            eyebrow={page.obraSocialEyebrow}
+            title={page.obraSocialTitle}
+            description={page.obraSocialDescription}
           />
           <div className="mt-10 grid gap-4 md:grid-cols-3 md:gap-5">
-            {modalidadesIngreso.map((m) => (
-              <article key={m.title} className="surface p-6">
+            {page.modalidades.map((m) => (
+              <article key={m.id} className="surface p-6">
                 <h3 className="font-display text-lg font-semibold text-navy">
                   {m.title}
                 </h3>
@@ -164,14 +165,14 @@ export default function SaludPage() {
       <section className="border-y border-line/70 bg-cloud">
         <div className="container-mx py-14 sm:py-16 lg:py-20">
           <SectionHeading
-            eyebrow="Preguntas frecuentes"
-            title="Respuestas claras, sin vueltas"
-            description="Lo esencial sobre afiliación, aportes, cartilla, app y coberturas."
+            eyebrow={page.faqEyebrow}
+            title={page.faqTitle}
+            description={page.faqDescription}
           />
 
           <div className="mt-10 flex flex-col gap-10">
-            {faqSalud.map((bloque) => (
-              <div key={bloque.titulo}>
+            {faqGroups.map((bloque) => (
+              <div key={bloque.id}>
                 <h3 className="mb-4 font-display text-xl font-semibold text-navy">
                   {bloque.titulo}
                 </h3>

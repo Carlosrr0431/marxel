@@ -4,7 +4,8 @@ import { ContactLeadForm } from "@/components/ContactLeadForm";
 import { PageHero } from "@/components/SectionHeading";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { JsonLd } from "@/components/JsonLd";
-import { faqContacto, site } from "@/lib/content";
+import { sanitizeHref } from "@/lib/cms/schema";
+import { getPublishedCms } from "@/lib/cms/store";
 import { pageJsonLd, pageMetadata } from "@/lib/seo";
 
 const TITLE = "Contacto y Google Maps | MARXEN Salta";
@@ -23,9 +24,14 @@ export default async function ContactoPage({
   searchParams: Promise<{ enviado?: string; error?: string }>;
 }) {
   const params = await searchParams;
-  const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(
-    "Hola MARXEN, quiero asesoramiento."
+  const cms = await getPublishedCms();
+  const { site, pages, faqs } = cms;
+  const page = pages.contacto;
+  const wa = `https://wa.me/${site.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(
+    site.whatsappMessage || `Hola ${site.name}, quiero asesoramiento.`
   )}`;
+
+  const igHandle = site.instagram.replace(/\/$/, "").split("/").pop() || "marxen.ok";
 
   return (
     <>
@@ -38,13 +44,13 @@ export default async function ContactoPage({
             { name: "Inicio", path: "/" },
             { name: "Contacto", path: "/contacto" },
           ],
-          faqs: faqContacto,
+          faqs: faqs.contacto,
         })}
       />
       <PageHero
-        eyebrow="Contacto"
-        title="Hablemos: MARXEN en Salta"
-        description="Estamos para asesorarte en seguros de auto, prepagas y asistencia al viajero. WhatsApp, teléfono o email."
+        eyebrow={page.eyebrow}
+        title={page.title}
+        description={page.description}
         crumbs={[
           { href: "/", label: "Inicio" },
           { href: "/contacto", label: "Contacto" },
@@ -54,7 +60,16 @@ export default async function ContactoPage({
       <section className="bg-cloud">
         <div className="container-mx py-14 sm:py-16">
           <div className="mx-auto mb-10 max-w-xl">
-            <ContactLeadForm sent={params.enviado === "1"} invalid={params.error === "1"} />
+            <ContactLeadForm
+              sent={params.enviado === "1"}
+              invalid={params.error === "1"}
+              copy={{
+                kicker: page.formKicker,
+                title: page.formTitle,
+                description: page.formDescription,
+                buttonLabel: page.formButton,
+              }}
+            />
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
             <a
@@ -93,7 +108,7 @@ export default async function ContactoPage({
               </p>
             </a>
             <a
-              href={site.mapsUrl}
+              href={sanitizeHref(site.mapsUrl, "/")}
               target="_blank"
               rel="noopener noreferrer"
               className="surface group p-6 transition hover:border-sky/40"
@@ -102,11 +117,11 @@ export default async function ContactoPage({
                 Google Maps
               </p>
               <p className="mt-3 font-display text-xl font-semibold text-navy transition group-hover:text-blue">
-                MARXEN · Salta Capital
+                {site.name} · Salta Capital
               </p>
             </a>
             <a
-              href={site.instagram}
+              href={sanitizeHref(site.instagram, "/")}
               target="_blank"
               rel="noopener noreferrer"
               className="surface group p-6 transition hover:border-sky/40"
@@ -115,11 +130,11 @@ export default async function ContactoPage({
                 Instagram
               </p>
               <p className="mt-3 font-display text-xl font-semibold text-navy transition group-hover:text-blue">
-                @marxen.ok
+                @{igHandle}
               </p>
             </a>
             <a
-              href={site.facebook}
+              href={sanitizeHref(site.facebook, "/")}
               target="_blank"
               rel="noopener noreferrer"
               className="surface group p-6 transition hover:border-sky/40"
@@ -128,14 +143,14 @@ export default async function ContactoPage({
                 Facebook
               </p>
               <p className="mt-3 font-display text-xl font-semibold text-navy transition group-hover:text-blue">
-                Marxen Salta
+                {site.name} Salta
               </p>
             </a>
           </div>
 
           <div className="mt-10 flex justify-center">
-            <Link href="/cotizar" className="btn btn-primary">
-              Ir a cotizar
+            <Link href={sanitizeHref(page.ctaHref, "/cotizar")} className="btn btn-primary">
+              {page.ctaLabel}
             </Link>
           </div>
 
@@ -143,7 +158,7 @@ export default async function ContactoPage({
             <h2 className="mb-4 font-display text-2xl font-semibold text-navy">
               Preguntas frecuentes
             </h2>
-            <FaqAccordion items={faqContacto} />
+            <FaqAccordion items={faqs.contacto} />
           </div>
         </div>
       </section>

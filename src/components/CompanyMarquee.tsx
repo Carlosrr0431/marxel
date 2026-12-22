@@ -1,13 +1,20 @@
 import Link from "next/link";
 import { companias } from "@/lib/content";
-import { CompanyMark } from "./CompanyMark";
+import { CompanyMark, type CompanyMarkItem } from "./CompanyMark";
 
-export function CompanyMarquee() {
-  const loop = [...companias, ...companias];
+export function CompanyMarquee({
+  label = "Compañías con las que cotizamos",
+  companies,
+}: {
+  label?: string;
+  companies?: CompanyMarkItem[];
+}) {
+  const list = companies?.length ? companies : companias;
+  const loop = [...list, ...list];
 
   return (
     <section id="companias" className="company-marquee" aria-label="Compañías">
-      <p className="company-marquee__label">Compañías con las que cotizamos</p>
+      <p className="company-marquee__label">{label}</p>
       <div className="company-marquee__viewport">
         <div className="company-track">
           {loop.map((company, index) => (
