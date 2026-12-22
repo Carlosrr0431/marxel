@@ -54,7 +54,7 @@ async function getSnapshot({ ensureWebhook = false } = {}) {
   const agentCode = getWhatsmeowAgentCode();
   const phone = getMarxenLinePhone();
   const webhookUrl = getAgenteWebhookUrl();
-  const label = "MARXEN · 3876348199";
+  const label = `MARXEN · ${phone.replace(/^549/, "") || "3875724473"}`;
 
   if (!getWhatsmeowApiKey()) {
     return {

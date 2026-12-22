@@ -21,7 +21,7 @@ MARXEN Protección Integral (Salta) es PRODUCTOR ASESOR, no la aseguradora. Coti
 
 REGLA: la web de San Cristóbal es orientativa. Alcance, límites, exclusiones y suscripción rigen por la póliza (Resolución SSN 38.708 y modificatorias). No inventar precios, franquicias ni sumas. Un asesor de MARXEN confirma la cotización.
 
-WhatsApp MARXEN: 387 634-8199 · https://www.marxen.com.ar/seguros`,
+WhatsApp MARXEN: 387 572-4473 · https://www.marxen.com.ar/seguros`,
   },
   {
     id: "sancristobal-0002",
@@ -42,7 +42,7 @@ WhatsApp MARXEN: 387 634-8199 · https://www.marxen.com.ar/seguros`,
 
 ART (riesgos del trabajo) NO es un producto de San Cristóbal Seguros. MARXEN puede asesorar ART con otras compañías. No atribuir ART a San Cristóbal.
 
-Para cotizar desde Salta: MARXEN WhatsApp 387 634-8199 o https://www.marxen.com.ar/seguros`,
+Para cotizar desde Salta: MARXEN WhatsApp 387 572-4473 o https://www.marxen.com.ar/seguros`,
   },
   {
     id: "sancristobal-0003",
@@ -64,7 +64,7 @@ Para cotizar desde Salta: MARXEN WhatsApp 387 634-8199 o https://www.marxen.com.
 
 El seguro de comercio no es obligatorio por ley, pero muchas habilitaciones municipales exigen incendio y/o responsabilidad civil.
 
-Cotización y armado a medida: productor MARXEN, WhatsApp 387 634-8199.`,
+Cotización y armado a medida: productor MARXEN, WhatsApp 387 572-4473.`,
   },
   {
     id: "sancristobal-0004",
@@ -84,7 +84,7 @@ Diferencia clave: Terceros Completo no cubre el arreglo del auto si el accidente
 
 Es obligatorio por Art. 68 Ley de Tránsito 24.449 tener RC. Está incluida en todos los productos automotor.
 
-Cotizar en MARXEN (año, marca, modelo, versión): WhatsApp 387 634-8199 o https://www.marxen.com.ar/seguros`,
+Cotizar en MARXEN (año, marca, modelo, versión): WhatsApp 387 572-4473 o https://www.marxen.com.ar/seguros`,
   },
   {
     id: "sancristobal-0005",
@@ -106,7 +106,7 @@ Qué NO cubre:
 
 Sirve para circular legalmente al menor costo. Si se quiere ampliar: Terceros Completo o Todo Riesgo.
 
-Cotizar con MARXEN: 387 634-8199.`,
+Cotizar con MARXEN: 387 572-4473.`,
   },
   {
     id: "sancristobal-0006",
@@ -129,7 +129,7 @@ No cubre (a diferencia de Todo Riesgo): el daño PARCIAL del propio auto por acc
 
 Ideal para quien quiere alta protección a costo moderado.
 
-Cotizar: MARXEN 387 634-8199.`,
+Cotizar: MARXEN 387 572-4473.`,
   },
   {
     id: "sancristobal-0007",
@@ -151,7 +151,7 @@ ATENCIÓN 24H: asistencia ante emergencias (mecánica/remolque según plan, anti
 
 Club GSC: descuentos para clientes del Grupo San Cristóbal.
 
-Cotizar Todo Riesgo con MARXEN: 387 634-8199.`,
+Cotizar Todo Riesgo con MARXEN: 387 572-4473.`,
   },
   {
     id: "sancristobal-0008",
@@ -172,14 +172,14 @@ INSPECCIÓN: puede pedirse (fotos online o diferida) si no hay aprobación direc
 
 SUMA ASEGURADA: valor de mercado según modelo y antigüedad. En póliza anual con refacturación mensual se actualiza en cada refacturación.
 
-Cotizar: MARXEN 387 634-8199.`,
+Cotizar: MARXEN 387 572-4473.`,
   },
   {
     id: "sancristobal-0009",
     sourceTitle: "San Cristóbal Automotor — Qué hacer en un siniestro y asistencia en ruta",
     content: `SINIESTRO AUTOMOTOR SAN CRISTÓBAL
 
-DENUNCIA: dentro de los plazos de la póliza, por App San Cristóbal, Sitio del Asegurado, WhatsApp Santi, o con el productor MARXEN (387 634-8199). Central 0810 222 8887 (lunes a viernes 9 a 16.30). Urgencias/asistencia 24 h: 0810 222 8887 (ficha de inicio) y 0810 444 0100 (línea de siniestros del manual de comercio; también usada para denuncias). Exterior: +54 9 341 420-2097.
+DENUNCIA: dentro de los plazos de la póliza, por App San Cristóbal, Sitio del Asegurado, WhatsApp Santi, o con el productor MARXEN (387 572-4473). Central 0810 222 8887 (lunes a viernes 9 a 16.30). Urgencias/asistencia 24 h: 0810 222 8887 (ficha de inicio) y 0810 444 0100 (línea de siniestros del manual de comercio; también usada para denuncias). Exterior: +54 9 341 420-2097.
 
 ASISTENCIA EN RUTA: mecánica ligera y remolque según cobertura de casco y antigüedad. Remolque por accidente: típicamente 300 km lineales, sin límite de eventos en varios planes. Remolque por avería: límites mensuales/anuales según plan. Pólizas solo RC no tienen este servicio. Ámbito: Argentina en caminos habilitados; países limítrofes (Uruguay, Brasil, Paraguay, Bolivia y Chile, con excepciones en Chile austral/insular).
 
@@ -224,7 +224,7 @@ MOTO PLATINUM (superior, viajes largos):
 
 Platinum, además de RC, contempla incendio o robo total y/o parcial y destrucción total por accidente.
 
-Cotizar moto con MARXEN: 387 634-8199.`,
+Cotizar moto con MARXEN: 387 572-4473.`,
   },
   {
     id: "sancristobal-0011",
@@ -250,7 +250,7 @@ Destacados:
 
 Las sumas en pesos de la web son ilustrativas y cambian. MARXEN cotiza el plan y las sumas reales. No citar un precio por mes.
 
-Cotizar hogar: MARXEN 387 634-8199.`,
+Cotizar hogar: MARXEN 387 572-4473.`,
   },
   {
     id: "sancristobal-0012",
@@ -268,7 +268,7 @@ ALIMENTOS REFRIGERADOS: corte de luz (Plus y Premium).
 MASCOTAS (Premium): robo, muerte o sacrificio por accidente; asistencia veterinaria por lesiones en accidente. No cubre hurto/extravío; sí gastos de recuperación si se extravía, según ficha.
 TODO RIESGO EN DOMICILIO (Premium): pérdidas o daños a bienes dentro de la vivienda por incendio, rayo, explosión, accidente, robo o tentativa.
 
-SINIESTRO HOGAR: denunciar enseguida (plazo habitual 3 días hábiles). DNI; incendio: bomberos; robo: policía. App o 0810 222 8887 / 0810 444 0100. Productor MARXEN: 387 634-8199.`,
+SINIESTRO HOGAR: denunciar enseguida (plazo habitual 3 días hábiles). DNI; incendio: bomberos; robo: policía. App o 0810 222 8887 / 0810 444 0100. Productor MARXEN: 387 572-4473.`,
   },
   {
     id: "sancristobal-0013",
@@ -297,7 +297,7 @@ La cobertura de incendio por sí sola NO cubre daños a vecinos; hace falta RC l
 
 Para vivienda familiar suele convenir el Seguro de Hogar (más completo). Incendio “suelto” se usa cuando no hay integral de hogar/comercio.
 
-Cotizar: MARXEN 387 634-8199.`,
+Cotizar: MARXEN 387 572-4473.`,
   },
   {
     id: "sancristobal-0014",
@@ -319,7 +319,7 @@ Beneficios: asistencia 24 h en el comercio; denuncia 0810 222 8887 / 0810 444 01
 
 Prorrata vs primer riesgo absoluto: si la suma es menor al valor real, en prorrata se indemniza en proporción. En primer riesgo absoluto se paga hasta la suma de póliza. MARXEN ayuda a no dejar el comercio infraseguro.
 
-Cotizar comercio: MARXEN 387 634-8199.`,
+Cotizar comercio: MARXEN 387 572-4473.`,
   },
   {
     id: "sancristobal-0015",
@@ -342,7 +342,7 @@ BENEFICIO FISCAL: deducible del Impuesto a las Ganancias (según normativa vigen
 
 Se puede complementar con productos de San Cristóbal Retiro (ahorros). Los capitales se adaptan; MARXEN arma la suma.
 
-Cotizar vida: MARXEN 387 634-8199.`,
+Cotizar vida: MARXEN 387 572-4473.`,
   },
   {
     id: "sancristobal-0016",
@@ -360,7 +360,7 @@ No reemplaza a una ART ni a una prepaga: es un seguro de accidentes (indemnizato
 
 Empresas: hay AP laboral/profesional y AP escolar en el universo comercio/empresas.
 
-Cotizar AP: MARXEN 387 634-8199.`,
+Cotizar AP: MARXEN 387 572-4473.`,
   },
   {
     id: "sancristobal-0017",
@@ -383,7 +383,7 @@ CATEGORÍAS (resumen oficial):
 
 La categoría correcta la define MARXEN según la práctica real. No improvisar si el acto es quirúrgico o de guardia.
 
-Cotizar: MARXEN 387 634-8199.`,
+Cotizar: MARXEN 387 572-4473.`,
   },
   {
     id: "sancristobal-0018",
@@ -402,7 +402,7 @@ Pago (ficha): efectivo en 1 cuota, o hasta 6 cuotas con tarjeta de crédito o d�
 
 No es un seguro de hogar: no cubre incendio ni robo de la vivienda. Se puede combinar con Hogar.
 
-Cotizar: MARXEN 387 634-8199.`,
+Cotizar: MARXEN 387 572-4473.`,
   },
   {
     id: "sancristobal-0019",
@@ -423,14 +423,14 @@ TODO RIESGO OPERATIVO / TÉCNICO / TRANSPORTE / CONSORCIO: ramos de empresa e in
 
 No hay precios públicos únicos. Siempre cotización.
 
-WhatsApp MARXEN: 387 634-8199.`,
+WhatsApp MARXEN: 387 572-4473.`,
   },
   {
     id: "sancristobal-0020",
     sourceTitle: "San Cristóbal — App, Santi, teléfonos y cómo cotizar con MARXEN",
     content: `GESTIÓN SAN CRISTÓBAL + MARXEN
 
-PRODUCTOR EN SALTA: MARXEN Protección Integral. WhatsApp 387 634-8199. Mail comercial@marxen.com.ar. Cotizador auto/moto/hogar/AP/comercio: https://www.marxen.com.ar/seguros
+PRODUCTOR EN SALTA: MARXEN Protección Integral. WhatsApp 387 572-4473. Mail comercial@marxen.com.ar. Cotizador auto/moto/hogar/AP/comercio: https://www.marxen.com.ar/seguros
 
 AUTOGESTIÓN DEL ASEGURADO (una vez emitida la póliza):
 - App San Cristóbal (iOS y Android): póliza, tarjeta para circular, certificado para viajar, denuncia de siniestro, pagos.

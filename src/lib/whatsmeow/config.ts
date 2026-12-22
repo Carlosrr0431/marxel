@@ -1,4 +1,4 @@
-export const MARXEN_WA_PHONE = "3876348199";
+export const MARXEN_WA_PHONE = "3875724473";
 export const MARXEN_WA_AGENT = "MARXEN";
 
 export function getWhatsmeowApiBase() {

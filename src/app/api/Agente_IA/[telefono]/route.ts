@@ -1,7 +1,7 @@
 /**
  * Webhook parametrizado por teléfono de negocio (línea whatsmeow).
  * Mismo handler que /api/Agente_IA.
- *   POST /api/Agente_IA/5493876348199
+ *   POST /api/Agente_IA/5493875724473
  */
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

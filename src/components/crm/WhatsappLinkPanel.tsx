@@ -127,6 +127,7 @@ export function WhatsappLinkPanel() {
     return () => window.clearInterval(poll);
   }, [load, connected, waitingScan]);
 
+  const displayPhone = (snapshot?.phone || "3875724473").replace(/^549/, "") || "3875724473";
   const missingKey = Boolean(snapshot?.error?.includes("WHATSMEOW_API_KEY"));
   const status = connected
     ? "connected"
@@ -171,7 +172,7 @@ export function WhatsappLinkPanel() {
         <div className="flex items-center justify-between gap-3 border-b border-line/80 bg-[linear-gradient(135deg,#051e36_0%,#0a355c_55%,#0f9b94_140%)] px-5 py-4 text-white">
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/70">Línea MARXEN</p>
-            <p className="mt-0.5 font-display text-lg font-semibold tracking-tight">3876348199</p>
+            <p className="mt-0.5 font-display text-lg font-semibold tracking-tight">{displayPhone}</p>
           </div>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
@@ -244,7 +245,7 @@ export function WhatsappLinkPanel() {
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy text-[11px] font-bold text-white">
                       1
                     </span>
-                    Abrí WhatsApp en el celular del 3876348199.
+                    Abrí WhatsApp en el celular del {displayPhone}.
                   </li>
                   <li className="flex gap-3">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy text-[11px] font-bold text-white">
@@ -281,7 +282,7 @@ export function WhatsappLinkPanel() {
                     </p>
                     <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted">
                       El código no se pide solo. Tocá generar y escanealo con el celular del
-                      3876348199.
+                      {displayPhone}.
                     </p>
                     {qrBroken ? (
                       <p className="mt-2 text-sm text-rose-700">
@@ -334,7 +335,7 @@ export function WhatsappLinkPanel() {
         <div>
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">Webhook</p>
           <p className="break-all rounded-xl bg-mist px-3 py-2 font-mono text-[11px] text-navy">
-            {snapshot?.webhookUrl || "https://marxel-omega.vercel.app/api/Agente_IA/5493876348199"}
+            {snapshot?.webhookUrl || "https://marxel-omega.vercel.app/api/Agente_IA/5493875724473"}
           </p>
           <button type="button" className="crm-btn crm-btn-ghost mt-2 w-full" onClick={copyWebhook}>
             {copied ? "Copiado" : "Copiar webhook"}

@@ -18,7 +18,7 @@ export const CHUNKS = [
     sourceTitle: "GO! ASSISTANCE — Qué es y cómo la comercializa MARXEN",
     content: `GO! ASSISTANCE (también Go Assistance / GO!) es una empresa argentina de asistencia al viajero, con 25 años de trayectoria, presencia en 10 países y red médica en más de 100 destinos. Central operativa PROPIA, atención 24/7 en tu idioma. Sponsor oficial de Club Atlético Vélez Sarsfield. Sitio: https://www.goassistance.com/ar
 
-MARXEN Protección Integral (Salta) comercializa GO! como productor/asesor. Para cotizar o contratar desde Salta: WhatsApp MARXEN 387 634-8199 o https://www.marxen.com.ar/viajero
+MARXEN Protección Integral (Salta) comercializa GO! como productor/asesor. Para cotizar o contratar desde Salta: WhatsApp MARXEN 387 572-4473 o https://www.marxen.com.ar/viajero
 
 DIFERENCIALES (ficha comercial GO):
 - Cobertura en viaje
@@ -46,7 +46,7 @@ GO! PAY: visa virtual para asistirse de forma directa cuando aplica.
 
 En urgencia: contactar la central ANTES de pagar un médico. Pagar por cuenta propia sin autorización puede afectar el reembolso.
 
-Cotizar con MARXEN: 387 634-8199.`,
+Cotizar con MARXEN: 387 572-4473.`,
   },
   {
     id: "goassistance-0003",
@@ -61,7 +61,7 @@ NO es una prepaga ni reemplaza OSDE/Prevención Salud en Argentina. Es cobertura
 
 Debe contratarse ANTES de salir del país de residencia. Una vez iniciado el viaje, no se activa.
 
-Cotizar: MARXEN 387 634-8199 · https://www.marxen.com.ar/viajero`,
+Cotizar: MARXEN 387 572-4473 · https://www.marxen.com.ar/viajero`,
   },
   {
     id: "goassistance-0004",
@@ -81,7 +81,7 @@ Multitrip / anual: para quien viaja seguido; se arma en cotización.
 
 Todos los planes INTERNACIONALES de GO! superan el mínimo Schengen de 30.000 euros.
 
-Cotizar el plan exacto con MARXEN: 387 634-8199.`,
+Cotizar el plan exacto con MARXEN: 387 572-4473.`,
   },
   {
     id: "goassistance-0005",
@@ -105,7 +105,7 @@ Soporte migratorio: primera hoja del pasaporte (foto) + sello de salida o boardi
 
 Para Europa, GO! recomienda en general SMART (mayoría), 365 para escapadas cortas, NOMADS para estadías largas, ADVENTURE si hay deportes, PRIORITY si se busca el tope más alto.
 
-Cotizar Europa con MARXEN: 387 634-8199.`,
+Cotizar Europa con MARXEN: 387 572-4473.`,
   },
   {
     id: "goassistance-0006",
@@ -124,7 +124,7 @@ Recomendaciones (FAQ GO!, sin precios):
 - América Latina / Brasil: planes más accesibles; el cruce terrestre también conviene llevar asistencia.
 - Working Holiday / estadías largas: planes específicos (Australia, Nueva Zelanda, Japón, Islandia, México, Polonia, Europa). NOMADS para nómadas/temporadas.
 
-El precio depende de destino, días, edades y plan. Cotización real: MARXEN 387 634-8199 o https://www.marxen.com.ar/viajero`,
+El precio depende de destino, días, edades y plan. Cotización real: MARXEN 387 572-4473 o https://www.marxen.com.ar/viajero`,
   },
   {
     id: "goassistance-0007",
@@ -135,7 +135,7 @@ El precio depende de destino, días, edades y plan. Cotización real: MARXEN 387
 3. Pago: online con tarjeta; GO! anuncia hasta 6 cuotas sin interés en productos seleccionados (no asumir que siempre aplica)
 4. Voucher/póliza por email al instante, con instrucciones y teléfono de la central
 
-En MARXEN: mismo armado por WhatsApp 387 634-8199 o el cotizador de https://www.marxen.com.ar/viajero
+En MARXEN: mismo armado por WhatsApp 387 572-4473 o el cotizador de https://www.marxen.com.ar/viajero
 
 CUÁNDO CONTRATAR: ANTES de salir del país de residencia. Una vez iniciado el viaje, GO! NO activa la cobertura. Conviene contratarla con anticipación, válida desde el vuelo de ida hasta el regreso.
 
@@ -156,7 +156,7 @@ Llevar el voucher (PDF o celular) con el número de la central.`,
 
 Central propia: te atiende GO!, no un call center ajeno.
 
-Para armar o entender la póliza desde Salta: MARXEN 387 634-8199. En destino, el número operativo es el del voucher / WhatsApp GO!.`,
+Para armar o entender la póliza desde Salta: MARXEN 387 572-4473. En destino, el número operativo es el del voucher / WhatsApp GO!.`,
   },
   {
     id: "goassistance-0009",
@@ -171,7 +171,7 @@ ODONTOLOGÍA: urgencia (dolor, rotura de pieza), con tope de plan (p. ej. SMART 
 
 TELEMEDICINA: Dr. Online 24 h, en español.
 
-Cotizar declarando edad y condiciones: MARXEN 387 634-8199.`,
+Cotizar declarando edad y condiciones: MARXEN 387 572-4473.`,
   },
   {
     id: "goassistance-0010",
@@ -184,7 +184,7 @@ Es respaldo de GASTOS realizados en territorio INTERNACIONAL (estadía, comida, 
 
 Documentos robados: la asistencia orienta la reposición y ayuda legal según plan.
 
-Siempre el tope es el del voucher. Cotizar: MARXEN 387 634-8199.`,
+Siempre el tope es el del voucher. Cotizar: MARXEN 387 572-4473.`,
   },
   {
     id: "goassistance-0011",
@@ -197,14 +197,14 @@ WORKING HOLIDAY / estadías largas: GO! publica guías para Australia, Nueva Zel
 
 Edad: incremento del 50% de tarifa desde los 75 años. Tope de edad según plan (75/85).
 
-Cotizar el caso (deporte, mascota, visa Working Holiday) con MARXEN: 387 634-8199.`,
+Cotizar el caso (deporte, mascota, visa Working Holiday) con MARXEN: 387 572-4473.`,
   },
   {
     id: "goassistance-0012",
     sourceTitle: "GO! ASSISTANCE — Contactos, reseñas y cómo cotizar en Salta",
     content: `CONTACTOS
 
-MARXEN (cotizar/contratar desde Salta): WhatsApp 387 634-8199 · comercial@marxen.com.ar · https://www.marxen.com.ar/viajero
+MARXEN (cotizar/contratar desde Salta): WhatsApp 387 572-4473 · comercial@marxen.com.ar · https://www.marxen.com.ar/viajero
 
 GO! ASSISTANCE (central 24 h, una vez emitido el voucher): WhatsApp +54 9 11 5218-7034. El número de emergencias del voucher manda.
 
