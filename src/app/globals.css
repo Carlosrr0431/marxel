@@ -8914,7 +8914,7 @@ button.crm-wa-file {
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  grid-template-columns: 14.5rem minmax(20rem, 1fr) minmax(24rem, 1.08fr);
+  grid-template-columns: 13.75rem minmax(21rem, 1fr) minmax(26rem, 1.3fr);
 }
 
 .cms-workspace--editor {

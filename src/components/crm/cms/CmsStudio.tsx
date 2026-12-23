@@ -75,10 +75,10 @@ const NAV_GROUPS: {
   },
 ];
 
-const VIEWPORT_WIDTHS: Record<ViewportSize, string> = {
-  desktop: "100%",
-  tablet: "768px",
-  mobile: "390px",
+const VIEWPORT_WIDTHS: Record<ViewportSize, number> = {
+  desktop: 1280,
+  tablet: 768,
+  mobile: 390,
 };
 
 function formatDateTime(iso: string | null) {
@@ -117,6 +117,8 @@ export function CmsStudio({ initial }: { initial: CmsWorkspacePayload }) {
   const [toast, setToast] = useState<{ text: string; tone: "ok" | "error" } | null>(null);
   const [previewReady, setPreviewReady] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageSize, setStageSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
   const importInputRef = useRef<HTMLInputElement>(null);
   const toastTimer = useRef<number | null>(null);
 
@@ -202,6 +204,25 @@ export function CmsStudio({ initial }: { initial: CmsWorkspacePayload }) {
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, [draft, selectMode, pushPreview, viewMode]);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      setStageSize({ w: Math.max(0, rect.width - 24), h: Math.max(0, rect.height - 24) });
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [viewMode]);
+
+  const targetWidth = VIEWPORT_WIDTHS[viewport];
+  const previewScale =
+    stageSize.w > 0 ? Math.min(1, stageSize.w / targetWidth) : 1;
+  const scaledHeight =
+    stageSize.h > 0 ? Math.max(520, Math.round(stageSize.h / previewScale)) : 800;
 
   useEffect(() => {
     function onBeforeUnload(event: BeforeUnloadEvent) {
@@ -735,16 +756,25 @@ export function CmsStudio({ initial }: { initial: CmsWorkspacePayload }) {
                 {selectMode ? "✎ Clic para editar: ON" : "Clic para editar: OFF"}
               </button>
             </div>
-            <div className="cms-preview__stage">
+            <div ref={stageRef} className="cms-preview__stage">
               <div
                 className="cms-preview__frame"
-                style={{ width: VIEWPORT_WIDTHS[viewport] }}
+                style={{
+                  width: Math.round(targetWidth * previewScale),
+                  height: Math.round(scaledHeight * previewScale),
+                }}
               >
                 <iframe
                   ref={iframeRef}
                   src="/crm/cms/preview"
                   title="Vista previa en vivo de la landing"
-                  className="h-full w-full border-0 bg-white"
+                  className="border-0 bg-white"
+                  style={{
+                    width: targetWidth,
+                    height: scaledHeight,
+                    transform: `scale(${previewScale})`,
+                    transformOrigin: "top left",
+                  }}
                 />
               </div>
             </div>

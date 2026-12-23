@@ -385,10 +385,8 @@ export function HeroPanel({ content, onChange, onOpenMedia }: PanelCommonProps) 
         <Field label="Kicker superior (opcional)" value={h.kicker} onChange={(v) => patch({ kicker: v })} placeholder="Ej: Salta Capital · 100% Online" />
         <Field label="Título principal (H1)" value={h.title} onChange={(v) => patch({ title: v })} counter={{ ideal: 36, max: 70 }} />
         <TextAreaField label="Subtítulo" value={h.subtitle} onChange={(v) => patch({ subtitle: v })} rows={2} />
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Texto del botón cotizar" value={h.ctaLabel} onChange={(v) => patch({ ctaLabel: v })} />
-          <Field label="Texto mientras cotiza" value={h.ctaLoadingLabel} onChange={(v) => patch({ ctaLoadingLabel: v })} />
-        </div>
+        <Field label="Texto del botón cotizar" value={h.ctaLabel} onChange={(v) => patch({ ctaLabel: v })} />
+        <Field label="Texto mientras cotiza" value={h.ctaLoadingLabel} onChange={(v) => patch({ ctaLoadingLabel: v })} />
         <ImagePickerField
           label="Imagen de fondo del Hero (opcional)"
           value={h.backgroundImageUrl}
