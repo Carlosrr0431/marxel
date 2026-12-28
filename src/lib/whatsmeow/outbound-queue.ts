@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { createServiceClient } from "@/lib/supabase/server";
-import { getWhatsmeowWebhookSecret } from "@/lib/whatsmeow/config";
+import { getWhatsmeowWebhookSecret, normalizeArPhone } from "@/lib/whatsmeow/config";
 import {
   sendWhatsmeowMediaDirect,
   sendWhatsmeowPollDirect,
@@ -132,6 +132,90 @@ async function findPendingByDedup(agentCode: string, dedupKey: string) {
     .limit(1)
     .maybeSingle();
   return data?.id ? String(data.id) : null;
+}
+
+export function isBotOutboundMeta(meta: unknown) {
+  const source =
+    meta && typeof meta === "object"
+      ? String((meta as Record<string, unknown>).source || "").trim().toLowerCase()
+      : "";
+  return !source || source === "bot" || source === "ai_followup";
+}
+
+function rowMatchesPhone(row: { dest?: string; meta?: Record<string, unknown> | null }, phone: string) {
+  const raw = String(phone || "").trim();
+  const key = normalizeArPhone(raw);
+  const destRaw = String(row.dest || "").trim();
+  const destKey = normalizeArPhone(destRaw);
+  const metaPhoneRaw = String(row.meta?.phone || "").trim();
+  const metaPhoneKey = normalizeArPhone(metaPhoneRaw);
+  if (key && (destKey === key || metaPhoneKey === key)) return true;
+  if (raw && (destRaw === raw || metaPhoneRaw === raw)) return true;
+  return false;
+}
+
+export async function cancelPendingOutboundBotMessages(
+  reason = "agent_disabled",
+  phone?: string
+) {
+  try {
+    const supabase = createServiceClient();
+    const { data, error } = await supabase
+      .from("whatsapp_outbound_queue")
+      .select("id,dest,meta")
+      .eq("status", "pending");
+    if (error) {
+      if (!isMissingQueueRelationError(error)) {
+        console.warn("[whatsapp-queue] cancel bot rows", error.message);
+      }
+      return 0;
+    }
+    const ids = (data || [])
+      .filter((row) => isBotOutboundMeta(row.meta))
+      .filter((row) => (!phone ? true : rowMatchesPhone(row, phone)))
+      .map((row) => String(row.id))
+      .filter(Boolean);
+    if (!ids.length) return 0;
+
+    const { error: updateErr } = await supabase
+      .from("whatsapp_outbound_queue")
+      .update({
+        status: "failed",
+        last_error: String(reason || "agent_disabled").slice(0, 500),
+        claimed_at: null,
+        claimed_by: null,
+      })
+      .in("id", ids)
+      .eq("status", "pending");
+    if (updateErr) {
+      console.warn("[whatsapp-queue] cancel bot update", updateErr.message);
+      return 0;
+    }
+
+    try {
+      const { markCrmMessageFromQueue } = await import("@/lib/whatsmeow/crm-chat");
+      await Promise.all(
+        ids.map((queueId) => markCrmMessageFromQueue({ queueId, status: "failed" }))
+      );
+    } catch {
+      // el inbox CRM es opcional hasta aplicar el SQL
+    }
+    return ids.length;
+  } catch (err) {
+    console.warn("[whatsapp-queue] cancel bot rows", err);
+    return 0;
+  }
+}
+
+async function botOutboundPauseReason(row: QueueRow) {
+  if (!isBotOutboundMeta(row.meta)) return null;
+  const { isChatAgentEnabled, isWhatsappAgentEnabled } = await import(
+    "@/lib/whatsmeow/agent-control"
+  );
+  if (!(await isWhatsappAgentEnabled())) return "agent_disabled";
+  const target = String(queueMeta(row).phone || row.dest || "").trim();
+  if (target && !(await isChatAgentEnabled(target))) return "chat_paused";
+  return null;
 }
 
 export async function cancelPendingOutboundPolls(to: string) {
@@ -469,6 +553,10 @@ async function afterQueueAttempt(
     }
     // Para polls del bot: actualizar el mensaje CRM previamente guardado con estado pending
     if (row.kind === "poll") {
+      if (status === "failed") {
+        await markCrmMessageFromQueue({ queueId: row.id, status: "failed" });
+        return;
+      }
       if (status === "sent") {
         const marked = await markCrmMessageFromQueue({
           queueId: row.id,
@@ -534,6 +622,20 @@ export async function processOneWhatsappOutbound({ claimer = "worker" } = {}) {
   const row = (Array.isArray(data) ? data[0] : data) as QueueRow | null;
   if (!row?.id) {
     return { claimed: false as const, skipped: "empty_or_throttled" as const };
+  }
+
+  const pauseReason = await botOutboundPauseReason(row);
+  if (pauseReason) {
+    await markRetryOrFailed(row, pauseReason, { forceFailed: true });
+    await afterQueueAttempt(row, "failed");
+    return {
+      claimed: true as const,
+      sent: false as const,
+      queueId: row.id,
+      error: pauseReason,
+      permanentFailure: true,
+      skippedPaused: true,
+    };
   }
 
   const result = await sendClaimedRow(row);
@@ -605,6 +707,15 @@ export async function processWhatsappOutboundBatch({
   maxMessages = 3,
   deadlineMs = 55_000,
 } = {}) {
+  try {
+    const { isWhatsappAgentEnabled } = await import("@/lib/whatsmeow/agent-control");
+    if (!(await isWhatsappAgentEnabled())) {
+      await cancelPendingOutboundBotMessages("agent_disabled");
+    }
+  } catch (err) {
+    console.warn("[whatsapp-queue] agent check", err instanceof Error ? err.message : err);
+  }
+
   const started = Date.now();
   const results: Awaited<ReturnType<typeof processOneWhatsappOutbound>>[] = [];
   const limit = Math.max(1, Math.min(3, Math.trunc(maxMessages) || 3));

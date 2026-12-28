@@ -27,10 +27,10 @@ export async function isWhatsappAgentEnabled() {
       .select("last_event")
       .eq("phone", SETTINGS_PHONE)
       .maybeSingle();
-    if (error || !data) return true;
-    return data.last_event !== OFF;
+    if (error || !data) return false;
+    return data.last_event === ON;
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -49,6 +49,16 @@ export async function setWhatsappAgentEnabled(enabled: boolean) {
     { onConflict: "phone" }
   );
   if (error) throw new Error(error.message);
+
+  if (!enabled) {
+    try {
+      const { cancelPendingOutboundBotMessages } = await import("@/lib/whatsmeow/outbound-queue");
+      return await cancelPendingOutboundBotMessages("agent_disabled");
+    } catch (err) {
+      console.warn("[whatsapp-agent] cancel queue", err instanceof Error ? err.message : err);
+    }
+  }
+  return 0;
 }
 
 export async function isChatAgentEnabled(phone: string) {
@@ -63,7 +73,16 @@ export async function setChatAgentEnabled(phone: string, enabled: boolean) {
   await saveConversation({
     ...conv,
     quote_state: { ...conv.quote_state, agentEnabled: enabled },
+    inbox: enabled ? conv.inbox : { messages: [], until: null, dest: "" },
   });
+  if (!enabled) {
+    try {
+      const { cancelPendingOutboundBotMessages } = await import("@/lib/whatsmeow/outbound-queue");
+      await cancelPendingOutboundBotMessages("chat_paused", key);
+    } catch (err) {
+      console.warn("[whatsapp-agent] cancel chat queue", err instanceof Error ? err.message : err);
+    }
+  }
 }
 
 export async function resetWhatsappChatForReplay(phone: string) {

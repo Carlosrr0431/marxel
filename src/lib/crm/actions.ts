@@ -659,7 +659,10 @@ export async function notificarSeguimientoAgente(seguimiento: {
     .filter(Boolean)
     .join("\n");
 
-  await sendWhatsmeowText(agent, producer, text, { wake: true }).catch(() => null);
+  await sendWhatsmeowText(agent, producer, text, {
+    wake: true,
+    meta: { source: "calendar_reminder" },
+  }).catch(() => null);
 }
 
 export async function activarSeguimientoIA(
@@ -697,7 +700,10 @@ export async function activarSeguimientoIA(
 
       if (turn.answer) {
         const agent = getWhatsmeowAgentCode();
-        const sent = await sendWhatsmeowText(agent, key, turn.answer, { wake: true });
+        const sent = await sendWhatsmeowText(agent, key, turn.answer, {
+          wake: true,
+          meta: { source: "ai_followup", phone: key },
+        });
         if (sent.success && "messageId" in sent && sent.messageId) {
           await saveCrmWhatsappMessage({
             phone: key,

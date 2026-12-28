@@ -101,6 +101,14 @@ async function replyFromTurn(conv: ConversationRow, dest: string, mapped: string
     channel: "whatsapp",
     knownPhone: conv.phone,
   });
+
+  // Re-chequear justo antes de enviar: el usuario pudo pausar el agente o responder
+  // manualmente mientras corría el modelo.
+  const gateBeforeSend = await whatsappAgentGate(conv.phone);
+  if (!gateBeforeSend.ok) {
+    return { mode: result.mode, poll: false, skipped: true as const, reason: gateBeforeSend.reason };
+  }
+
   const quoteState = {
     ...result.quoteState,
     notifiedInterest: conv.quote_state.notifiedInterest || result.quoteState.notifiedInterest,
@@ -120,6 +128,7 @@ async function replyFromTurn(conv: ConversationRow, dest: string, mapped: string
     ? pollOptionsFromReplies(result.quickReplies)
     : [];
   const agentCode = getWhatsmeowAgentCode();
+  const botMeta = { source: "bot", phone: conv.phone };
   const hasPoll = pollOptions.length >= 2;
 
   try {
@@ -132,6 +141,7 @@ async function replyFromTurn(conv: ConversationRow, dest: string, mapped: string
   if (result.answer) {
     const sent = await sendWhatsmeowText(agentCode, dest, result.answer, {
       wake: !hasPoll,
+      meta: botMeta,
     });
     if (!sent.success) {
       console.error("[whatsapp][send]", sent.error);
@@ -150,6 +160,16 @@ async function replyFromTurn(conv: ConversationRow, dest: string, mapped: string
 
   let pendingPoll = null;
   if (hasPoll) {
+    const gateBeforePoll = await whatsappAgentGate(conv.phone);
+    if (!gateBeforePoll.ok) {
+      await saveConversation({
+        ...conv,
+        quote_state: quoteState,
+        history,
+        pending_poll: null,
+      });
+      return { mode: result.mode, poll: false };
+    }
     const poll = await sendWhatsmeowPoll(
       agentCode,
       dest,
@@ -158,7 +178,7 @@ async function replyFromTurn(conv: ConversationRow, dest: string, mapped: string
         options: pollOptions.map((item) => item.label),
         maxSelections: 1,
       },
-      { delayMs: WHATSAPP_OUTBOUND_INTERVAL_MS }
+      { delayMs: WHATSAPP_OUTBOUND_INTERVAL_MS, meta: botMeta }
     );
     pendingPoll = {
       name: "Elegí una opción",
@@ -170,6 +190,7 @@ async function replyFromTurn(conv: ConversationRow, dest: string, mapped: string
       const fallback = pollOptions.map((item, i) => `${i + 1}. ${item.label}`).join("\n");
       await sendWhatsmeowText(agentCode, dest, fallback, {
         delayMs: WHATSAPP_OUTBOUND_INTERVAL_MS,
+        meta: botMeta,
       }).catch(() => null);
     } else {
       // Guardar en CRM tanto si fue inmediato como si quedó en cola

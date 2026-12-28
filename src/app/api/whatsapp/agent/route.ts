@@ -48,8 +48,11 @@ export async function POST(request: NextRequest) {
   }
   const enabled = body.enabled;
   try {
-    await setWhatsappAgentEnabled(enabled);
-    return NextResponse.json(payload(enabled));
+    const cancelledPending = await setWhatsappAgentEnabled(enabled);
+    return NextResponse.json({
+      ...payload(enabled),
+      cancelledPending,
+    });
   } catch (err) {
     return NextResponse.json(
       {

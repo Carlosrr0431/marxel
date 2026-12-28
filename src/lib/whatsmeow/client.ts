@@ -312,7 +312,8 @@ export async function sendWhatsmeowText(
     bypassQueue = false,
     wake = true,
     delayMs = 0,
-  }: { bypassQueue?: boolean; wake?: boolean; delayMs?: number } = {}
+    meta,
+  }: { bypassQueue?: boolean; wake?: boolean; delayMs?: number; meta?: Record<string, unknown> } = {}
 ) {
   const message = String(text || "").trim();
   if (!agentCode || !to || !message) {
@@ -332,6 +333,7 @@ export async function sendWhatsmeowText(
           payload: { text: message },
           wake,
           delayMs,
+          meta,
         });
         if (queued.success) return queued;
         if (!queued.missingTable) return queued;
@@ -390,7 +392,8 @@ export async function sendWhatsmeowPoll(
     bypassQueue = false,
     wake = true,
     delayMs = 0,
-  }: { bypassQueue?: boolean; wake?: boolean; delayMs?: number } = {}
+    meta,
+  }: { bypassQueue?: boolean; wake?: boolean; delayMs?: number; meta?: Record<string, unknown> } = {}
 ) {
   const opts = (options || []).map((o) => String(o || "").trim()).filter(Boolean).slice(0, 8);
   if (!agentCode || !to || opts.length < 2) {
@@ -414,6 +417,7 @@ export async function sendWhatsmeowPoll(
           },
           wake,
           delayMs,
+          meta,
         });
         if (queued.success) return queued;
         if (!queued.missingTable) return queued;
