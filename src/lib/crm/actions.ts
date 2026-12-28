@@ -33,7 +33,7 @@ const COOKIE = "marxel_crm_session";
 export async function isCrmAuthenticated() {
   const store = await cookies();
   const value = store.get(COOKIE)?.value;
-  const expected = process.env.CRM_PASSWORD;
+  const expected = (process.env.CRM_PASSWORD || "").trim();
   if (!expected) return false;
   return value === hashSession(expected);
 }
@@ -43,8 +43,11 @@ function hashSession(password: string) {
 }
 
 export async function loginCrm(formData: FormData) {
-  const password = String(formData.get("password") || "");
-  const expected = process.env.CRM_PASSWORD || "";
+  const password = String(formData.get("password") || "").trim();
+  const expected = (process.env.CRM_PASSWORD || "").trim();
+  if (!expected) {
+    redirect("/crm/login?error=config");
+  }
   if (!password || password !== expected) {
     redirect("/crm/login?error=1");
   }

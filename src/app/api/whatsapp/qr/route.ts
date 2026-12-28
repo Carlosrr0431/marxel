@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 async function requireCrm() {
-  const password = process.env.CRM_PASSWORD || "";
+  const password = (process.env.CRM_PASSWORD || "").trim();
   if (!password) return false;
   const expected = Buffer.from(`marxel:${password}`).toString("base64url");
   const session = (await cookies()).get("marxel_crm_session")?.value;

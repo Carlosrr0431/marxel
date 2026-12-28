@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const COOKIE = "marxel_crm_session";
 
 function expectedSession() {
-  const password = process.env.CRM_PASSWORD || "";
+  const password = (process.env.CRM_PASSWORD || "").trim();
   if (!password) return null;
   return Buffer.from(`marxel:${password}`).toString("base64url");
 }

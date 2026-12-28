@@ -3804,6 +3804,10 @@ article.lead-row:hover { background: #f7f5ff; }
   transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
+.crm-input--with-toggle {
+  padding-right: 2.9rem;
+}
+
 .crm-input::placeholder {
   color: #9a98a8;
 }

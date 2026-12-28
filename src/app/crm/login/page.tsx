@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { loginCrm } from "@/lib/crm/actions";
 import { Logo } from "@/components/Logo";
+import { PasswordInput } from "@/components/crm/PasswordInput";
 
 export default async function CrmLoginPage({
   searchParams,
@@ -9,6 +10,7 @@ export default async function CrmLoginPage({
 }) {
   const params = await searchParams;
   const hasError = params.error === "1";
+  const hasConfigError = params.error === "config";
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4">
@@ -32,18 +34,23 @@ export default async function CrmLoginPage({
           <p className="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">
             Clave incorrecta. Probá de nuevo.
           </p>
+        ) : hasConfigError ? (
+          <p className="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">
+            El acceso al CRM no está configurado en el servidor.
+          </p>
         ) : null}
 
-        <label className="mt-6 block">
-          <span className="mb-1.5 block text-sm font-medium text-ink">Contraseña</span>
-          <input
-            type="password"
+        <div className="mt-6">
+          <label htmlFor="crm-password" className="mb-1.5 block text-sm font-medium text-ink">
+            Contraseña
+          </label>
+          <PasswordInput
+            id="crm-password"
             name="password"
             required
-            className="crm-input"
             placeholder="••••••••"
           />
-        </label>
+        </div>
 
         <button type="submit" className="btn btn-primary mt-5 w-full py-3.5">
           Entrar al CRM
