@@ -32,7 +32,7 @@ export default async function CrmLoginPage({
 
         {hasError ? (
           <p className="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">
-            Clave incorrecta. Probá de nuevo.
+            Correo o contraseña incorrectos. Probá de nuevo.
           </p>
         ) : hasConfigError ? (
           <p className="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">
@@ -41,6 +41,23 @@ export default async function CrmLoginPage({
         ) : null}
 
         <div className="mt-6">
+          <label htmlFor="crm-email" className="mb-1.5 block text-sm font-medium text-ink">
+            Correo electrónico
+          </label>
+          <input
+            id="crm-email"
+            type="email"
+            name="email"
+            placeholder="correo@marxen.com.ar"
+            autoComplete="email"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            className="crm-input"
+          />
+        </div>
+
+        <div className="mt-4">
           <label htmlFor="crm-password" className="mb-1.5 block text-sm font-medium text-ink">
             Contraseña
           </label>

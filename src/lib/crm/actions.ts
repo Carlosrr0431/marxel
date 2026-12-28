@@ -1,5 +1,6 @@
 "use server";
 
+import { createHash, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -42,17 +43,35 @@ function hashSession(password: string) {
   return Buffer.from(`marxel:${password}`).toString("base64url");
 }
 
+function safeEqual(a: string, b: string) {
+  const left = createHash("sha256").update(a).digest();
+  const right = createHash("sha256").update(b).digest();
+  return timingSafeEqual(left, right);
+}
+
 export async function loginCrm(formData: FormData) {
+  const email = String(formData.get("email") || "").trim().toLowerCase();
   const password = String(formData.get("password") || "").trim();
-  const expected = (process.env.CRM_PASSWORD || "").trim();
-  if (!expected) {
+  const masterPassword = (process.env.CRM_PASSWORD || "").trim();
+  const producerEmail = (process.env.CRM_PRODUCER_EMAIL || "").trim().toLowerCase();
+  const producerPassword = (process.env.CRM_PRODUCER_PASSWORD || "").trim();
+
+  if (!masterPassword) {
     redirect("/crm/login?error=config");
   }
-  if (!password || password !== expected) {
+
+  const matchesMaster = Boolean(password) && safeEqual(password, masterPassword);
+  const matchesProducer =
+    Boolean(email && password && producerEmail && producerPassword) &&
+    safeEqual(email, producerEmail) &&
+    safeEqual(password, producerPassword);
+
+  if (!matchesMaster && !matchesProducer) {
     redirect("/crm/login?error=1");
   }
+
   const store = await cookies();
-  store.set(COOKIE, hashSession(expected), {
+  store.set(COOKIE, hashSession(masterPassword), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
